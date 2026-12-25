@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tactical-front-v6';
+const CACHE_NAME = 'tactical-front-v8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,12 +24,39 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Bypass cache for live Firebase Realtime Database / Co-Op traffic
-  if (url.hostname.includes('firebaseio.com') || url.hostname.includes('googleapis.com')) {
+  if (
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('peerjs.com') ||
+    url.hostname.includes('unpkg.com')
+  ) {
+    return;
+  }
+
+  // Network-first for HTML navigation so GitHub updates arrive immediately when online,
+  // falling back to cached index.html when offline.
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
     return;
   }
 
