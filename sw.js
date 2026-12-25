@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tactical-front-v1';
+const CACHE_NAME = 'tactical-front-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
