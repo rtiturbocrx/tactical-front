@@ -333,10 +333,15 @@
             <p style="font-size:11px;color:#9fb3c8;margin-bottom:8px;" id="loadout-summary">
               Primary: M4A1 Carbine (Lv1) | Sidearm: MP5-SD | Gadget: M67 Frag
             </p>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
               <button id="btn-open-armory" class="btn-sec" style="border-color:#f4b41b;color:#f4b41b;">ARMORY &amp; CUSTOMIZER</button>
               <button id="btn-toggle-bgm" class="btn-sec">BGM: ON</button>
               <button id="btn-toggle-crt" class="btn-sec">CRT: ON</button>
+              <button id="btn-check-update" class="btn-sec" style="border-color:#38bdf8;color:#7dd3fc;">CHECK UPDATE</button>
+            </div>
+            <div id="update-banner" class="hidden-layer" style="background:#192924;border:1px solid #66bb6a;padding:6px 8px;margin-bottom:8px;font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span id="update-msg" style="color:#66bb6a;font-weight:bold;">NEW BUILD AVAILABLE!</span>
+              <button id="btn-apply-update" class="btn-sec" style="border-color:#66bb6a;color:#66bb6a;padding:4px 8px;">INSTALL &amp; RELOAD</button>
             </div>
           </div>
           <button id="btn-deploy" class="btn-primary">DEPLOY TO SECTOR</button>
@@ -1588,6 +1593,29 @@
       e.hp -= Math.max(1, Math.round(dmg));
     }
 
+    function findSafeLootSpot(x, y, minClearance = 78) {
+      let sx = Math.max(70, Math.min(WORLD_SIZE - 70, x));
+      let sy = Math.max(70, Math.min(WORLD_SIZE - 70, y));
+      // Check against all existing craters + any pending viper crash crater at (x, y)
+      const hazards = state.craters.concat([{ x, y, r: 68 }]);
+      for (let attempt = 0; attempt < 24; attempt++) {
+        let safe = true;
+        for (const cr of hazards) {
+          const safeDist = Math.max(minClearance, (cr.r || 60) * 0.85 + 26);
+          if ((sx - cr.x) ** 2 + (sy - cr.y) ** 2 < safeDist * safeDist) {
+            safe = false;
+            break;
+          }
+        }
+        if (safe) return { x: sx, y: sy };
+        const ang = (attempt / 8) * Math.PI * 2 + 0.4;
+        const rad = 85 + Math.floor(attempt / 8) * 42;
+        sx = Math.max(70, Math.min(WORLD_SIZE - 70, x + Math.cos(ang) * rad));
+        sy = Math.max(70, Math.min(WORLD_SIZE - 70, y + Math.sin(ang) * rad));
+      }
+      return { x: sx, y: sy };
+    }
+
     function triggerBossDefeatCinematic(b) {
       const stages = 5;
       for (let s = 0; s < stages; s++) {
@@ -1605,8 +1633,12 @@
       }
 
       if (b.trophyId) {
+        const safePos = findSafeLootSpot(b.x, b.y, 92);
         state.trophyDrops.push({
-          x: b.x, y: b.y,
+          x: b.x,
+          y: b.y,
+          tx: safePos.x,
+          ty: safePos.y,
           trophyId: b.trophyId,
           trophyName: b.trophyName
         });
@@ -1949,6 +1981,17 @@
         pk.y += pk.vy * dt;
         pk.vx *= Math.pow(0.06, dt);
         pk.vy *= Math.pow(0.06, dt);
+        for (const cr of state.craters) {
+          const cdx = pk.x - cr.x;
+          const cdy = pk.y - cr.y;
+          const safeR = cr.r * 0.78 + 14;
+          const cdSq = cdx * cdx + cdy * cdy;
+          if (cdSq < safeR * safeR) {
+            const cdist = Math.sqrt(cdSq) || 1;
+            pk.x = cr.x + (cdx / cdist) * safeR;
+            pk.y = cr.y + (cdy / cdist) * safeR;
+          }
+        }
 
         if (!p.downed) {
           const dx = p.x - pk.x;
@@ -1980,9 +2023,26 @@
         return true;
       });
 
-      // Collect Boss Trophy Blueprint drops
+      // Collect Boss Trophy Blueprint drops (arcs safely outside blast craters + magnetic pull)
       for (let i = state.trophyDrops.length - 1; i >= 0; i--) {
         const td = state.trophyDrops[i];
+        if (typeof td.tx === "number") {
+          td.x += (td.tx - td.x) * (1 - Math.exp(-7 * dt));
+          td.y += (td.ty - td.y) * (1 - Math.exp(-7 * dt));
+          if ((td.tx - td.x) ** 2 + (td.ty - td.y) ** 2 < 4) {
+            delete td.tx;
+            delete td.ty;
+          }
+        } else if (!p.downed) {
+          const dx = p.x - td.x;
+          const dy = p.y - td.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < 115 * 115) {
+            const dist = Math.sqrt(dSq) || 1;
+            td.x += (dx / dist) * 260 * dt;
+            td.y += (dy / dist) * 260 * dt;
+          }
+        }
         if ((p.x - td.x) ** 2 + (p.y - td.y) ** 2 <= 38 * 38) {
           if (!profile.trophies.includes(td.trophyId)) {
             profile.trophies.push(td.trophyId);
@@ -3276,11 +3336,87 @@
   })();
   </script>
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    (() => {
+      if (!("serviceWorker" in navigator)) return;
+      let swReg = null;
+      let reloading = false;
+
+      const banner = document.getElementById("update-banner");
+      const msgEl = document.getElementById("update-msg");
+      const applyBtn = document.getElementById("btn-apply-update");
+      const checkBtn = document.getElementById("btn-check-update");
+
+      function showUpdatePrompt(worker) {
+        if (!banner || !applyBtn) return;
+        msgEl.textContent = "NEW VERSION READY!";
+        banner.classList.remove("hidden-layer");
+        applyBtn.onclick = () => {
+          msgEl.textContent = "UPDATING...";
+          if (worker) {
+            worker.postMessage({ type: "SKIP_WAITING" });
+          } else {
+            window.location.reload();
+          }
+        };
+      }
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
       });
-    }
+
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then((reg) => {
+            swReg = reg;
+            if (reg.waiting) showUpdatePrompt(reg.waiting);
+
+            reg.addEventListener("updatefound", () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener("statechange", () => {
+                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                  showUpdatePrompt(newWorker);
+                }
+              });
+            });
+
+            // Automatically check GitHub for updates whenever the app returns to foreground
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "visible" && navigator.onLine && swReg) {
+                swReg.update().catch(() => {});
+              }
+            });
+          })
+          .catch(() => {});
+      });
+
+      if (checkBtn) {
+        checkBtn.addEventListener("click", async () => {
+          if (!navigator.onLine) {
+            checkBtn.textContent = "OFFLINE";
+            setTimeout(() => { checkBtn.textContent = "CHECK UPDATE"; }, 2200);
+            return;
+          }
+          checkBtn.textContent = "CHECKING...";
+          try {
+            if (swReg) {
+              await swReg.update();
+              if (swReg.waiting) {
+                showUpdatePrompt(swReg.waiting);
+                checkBtn.textContent = "UPDATE FOUND!";
+                return;
+              }
+            }
+            checkBtn.textContent = "UP TO DATE";
+          } catch (e) {
+            checkBtn.textContent = "CHECK UPDATE";
+          }
+          setTimeout(() => { checkBtn.textContent = "CHECK UPDATE"; }, 2500);
+        });
+      }
+    })();
   </script>
 </body>
 </html>
