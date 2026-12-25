@@ -303,7 +303,6 @@
     <div class="menu-card">
       <div class="title-banner">
         <h1>TACTICAL FRONT: VOXEL ASSAULT</h1>
-        <p>32-BIT VOXEL PHYSICS // BLAST PITS, COVER AI, BOSSES &amp; ONLINE CO-OP</p>
       </div>
 
       <div class="grid-2">
@@ -363,7 +362,7 @@
       <div id="armory-stats-panel" class="delta-grid"></div>
 
       <div class="armory-tabs">
-        <button class="btn-sec active" data-tab="weapons">WEAPONS (6)</button>
+        <button class="btn-sec active" data-tab="weapons">WEAPONS</button>
         <button class="btn-sec" data-tab="attachments">ATTACHMENTS</button>
         <button class="btn-sec" data-tab="gear">SOLDIER GEAR</button>
         <button class="btn-sec" data-tab="gadgets">GADGETS</button>
@@ -393,13 +392,13 @@
     // =========================================================================
     // 1. PERSISTENT PROFILE & SAFE SAVE SCHEMA MIGRATION
     // =========================================================================
-    const STORAGE_KEY = "tactical_front_voxel_physics_v14";
+    const STORAGE_KEY = "tactical_front_voxel_physics_v15";
     const defaultProfile = () => ({
-      salvage: 320,
-      unlockedWeapons: ["m4a1", "mp5"],
-      weaponLevels: { m4a1: 1, mp5: 1, m870: 1, mk14: 1, m249: 1, m72: 1 },
-      equippedPrimary: "m4a1",
-      equippedSecondary: "mp5",
+      salvage: 180,
+      unlockedWeapons: ["m9"],
+      weaponLevels: { m9: 1, m4a1: 1, mp5: 1, m870: 1, mk14: 1, m249: 1, m72: 1 },
+      equippedPrimary: null,
+      equippedSecondary: "m9",
       unlockedAttachments: ["none_optic", "none_muzzle", "none_grip"],
       equippedOptic: "none_optic",
       equippedMuzzle: "none_muzzle",
@@ -457,8 +456,9 @@
     ];
 
     const WEAPON_DEFS = {
-      m4a1: { id: "m4a1", name: "M4A1 CARBINE", slot: "primary", cost: 0,   dmg: 24, rpm: 560, mag: 30, reload: 1.45, spread: 0.052, range: 450, speed: 700, pellets: 1, pierce: 1, explosive: false, pro: "+Versatile RoF & accuracy", con: "-Standard 5.56mm penetration" },
-      mp5:  { id: "mp5",  name: "MP5-SD SMG",   slot: "secondary", cost: 0, dmg: 18, rpm: 760, mag: 28, reload: 1.15, spread: 0.068, range: 360, speed: 640, pellets: 1, pierce: 0, explosive: false, pro: "+760 RPM & +6% mobility", con: "-Shorter range & light caliber" },
+      m9:   { id: "m9",   name: "M9 TACTICAL",  slot: "secondary", cost: 0,   dmg: 21, rpm: 410, mag: 15, reload: 1.05, spread: 0.044, range: 380, speed: 630, pellets: 1, pierce: 0, explosive: false, pro: "+Fast 1.05s reload & +6% mobility", con: "-Semi-auto 9mm stopping power" },
+      m4a1: { id: "m4a1", name: "M4A1 CARBINE", slot: "primary",   cost: 160, dmg: 24, rpm: 560, mag: 30, reload: 1.45, spread: 0.052, range: 450, speed: 700, pellets: 1, pierce: 1, explosive: false, pro: "+Versatile RoF & accuracy", con: "-Standard 5.56mm penetration" },
+      mp5:  { id: "mp5",  name: "MP5-SD SMG",   slot: "primary",   cost: 140, dmg: 18, rpm: 760, mag: 28, reload: 1.15, spread: 0.068, range: 360, speed: 640, pellets: 1, pierce: 0, explosive: false, pro: "+760 RPM & +4% mobility", con: "-Shorter range & light caliber" },
       m870: { id: "m870", name: "M870 BREACHER",slot: "primary", cost: 220, dmg: 16, rpm: 96,  mag: 7,  reload: 1.75, spread: 0.22,  range: 270, speed: 580, pellets: 6, pierce: 1, explosive: false, pro: "+6-pellet close-range devastation", con: "-Tight tube & short effective range" },
       mk14: { id: "mk14", name: "MK14 EBR",     slot: "primary", cost: 340, dmg: 58, rpm: 225, mag: 14, reload: 1.65, spread: 0.018, range: 560, speed: 880, pellets: 1, pierce: 2, explosive: false, pro: "+High-caliber armor-piercing DMR", con: "-Slower cyclic rate & 14-rd mag" },
       m249: { id: "m249", name: "M249 SAW",     slot: "primary", cost: 480, dmg: 21, rpm: 740, mag: 75, reload: 2.50, spread: 0.092, range: 440, speed: 660, pellets: 1, pierce: 1, explosive: false, pro: "+75-round belt & sustained stability", con: "-2.5s box reload & hip spread" },
@@ -953,8 +953,11 @@
     // 7. COMPUTED STATS, MEASURED TIER CURVES & PRO/CON TRADE-OFFS
     // =========================================================================
     function getActiveWeapon() {
-      const id = state.activeSlot === "primary" ? profile.equippedPrimary : profile.equippedSecondary;
-      return WEAPON_DEFS[id] || WEAPON_DEFS.m4a1;
+      if (state.activeSlot === "primary" && profile.equippedPrimary && WEAPON_DEFS[profile.equippedPrimary]) {
+        return WEAPON_DEFS[profile.equippedPrimary];
+      }
+      const secId = profile.equippedSecondary || "m9";
+      return WEAPON_DEFS[secId] || WEAPON_DEFS.m9;
     }
 
     function getComputedWeaponStats(wpnOverride = null) {
@@ -984,7 +987,7 @@
 
       const maxHp = 100 + (kevlar - 1) * 15;
       const dr = Math.min(0.24, (kevlar - 1) * 0.04);
-      const rawMove = (1 + (boots - 1) * 0.055 - (kevlar - 1) * 0.01) * opt.moveM * muz.moveM * grp.moveM * gdg.moveM * (wpn.id === "mp5" ? 1.06 : 1.0);
+      const rawMove = (1 + (boots - 1) * 0.055 - (kevlar - 1) * 0.01) * opt.moveM * muz.moveM * grp.moveM * gdg.moveM * (wpn.id === "m9" ? 1.06 : (wpn.id === "mp5" ? 1.04 : 1.0));
       const moveSpeed = 216 * Math.max(0.78, rawMove);
       const dashDist = 142 * (1 - (rig - 1) * 0.015);
       const dashCd = 2.4 / (1 + (boots - 1) * 0.06);
@@ -1750,6 +1753,10 @@
 
     function triggerWeaponSwap() {
       if (!state.player || state.player.downed || state.player.fallingIntoPit) return;
+      if (!profile.equippedPrimary) {
+        addFeed("[LOADOUT] NO PRIMARY EQUIPPED (UNLOCK IN ARMORY)");
+        return;
+      }
       state.activeSlot = state.activeSlot === "primary" ? "secondary" : "primary";
       state.reloadTimer = 0;
       state.sustainedShots = 0;
@@ -2838,11 +2845,12 @@
     function updateLobbyUI() {
       document.getElementById("menu-salvage").textContent = profile.salvage;
       document.getElementById("menu-trophies").textContent = `${profile.trophies.length}/5`;
-      const pWpn = WEAPON_DEFS[profile.equippedPrimary];
-      const sWpn = WEAPON_DEFS[profile.equippedSecondary];
+      const pWpn = profile.equippedPrimary ? WEAPON_DEFS[profile.equippedPrimary] : null;
+      const sWpn = WEAPON_DEFS[profile.equippedSecondary || "m9"];
       const gdg = GADGET_DEFS[profile.equippedGadget];
+      const pText = pWpn ? `${pWpn.name} (Lv${profile.weaponLevels[pWpn.id] || 1})` : "NONE";
       document.getElementById("loadout-summary").textContent =
-        `Primary: ${pWpn.name} (Lv${profile.weaponLevels[pWpn.id] || 1}) | Sidearm: ${sWpn.name} (Lv${profile.weaponLevels[sWpn.id] || 1}) | Gadget: ${gdg.name}`;
+        `Primary: ${pText} | Sidearm: ${sWpn.name} (Lv${profile.weaponLevels[sWpn.id] || 1}) | Gadget: ${gdg.name}`;
 
       document.getElementById("btn-toggle-bgm").textContent = `BGM: ${profile.bgm ? "ON" : "OFF"}`;
       document.getElementById("btn-modal-bgm").textContent = `BGM: ${profile.bgm ? "ON" : "OFF"}`;
@@ -2864,7 +2872,7 @@
     }
 
     function renderArmoryStatsPanel() {
-      const st = getComputedWeaponStats(WEAPON_DEFS[profile.equippedPrimary]);
+      const st = getComputedWeaponStats(profile.equippedPrimary ? WEAPON_DEFS[profile.equippedPrimary] : WEAPON_DEFS[profile.equippedSecondary || 'm9']);
       const rows = [
         ["DAMAGE", Math.min(100, (st.damage / 95) * 100), Math.round(st.damage)],
         ["FIRE RATE", Math.min(100, (st.rpm / 900) * 100), `${Math.round(st.rpm)} RPM`],
@@ -3085,10 +3093,11 @@
       state.wave = 1;
       state.bossSpawnedThisLevel = false;
       state.salvageEarned = 0;
-      state.activeSlot = "primary";
+      state.activeSlot = profile.equippedPrimary ? "primary" : "secondary";
+      const startStats = getComputedWeaponStats();
       state.ammo = {
-        primary: Math.round(WEAPON_DEFS[profile.equippedPrimary].mag * (stats.grp.magM || 1.0)),
-        secondary: WEAPON_DEFS[profile.equippedSecondary].mag
+        primary: profile.equippedPrimary ? Math.round(WEAPON_DEFS[profile.equippedPrimary].mag * (startStats.grp.magM || 1.0)) : 0,
+        secondary: Math.round(WEAPON_DEFS[profile.equippedSecondary || "m9"].mag * (startStats.grp.magM || 1.0))
       };
       state.reloadTimer = 0;
       state.fireCooldown = 0;
