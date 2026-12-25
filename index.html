@@ -207,7 +207,6 @@
     .pro-txt { color: #66bb6a; font-size: 11px; }
     .con-txt { color: #ef5350; font-size: 11px; }
 
-    /* Stat Delta Bars in Armory */
     .delta-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px;
       background: #0d131a; border: 1px solid #293847; padding: 7px; margin-bottom: 10px; font-size: 10px;
@@ -216,7 +215,6 @@
     .delta-bar { flex: 1; height: 6px; background: #1a2430; border: 1px solid #334155; }
     .delta-fill { height: 100%; background: #38bdf8; }
 
-    /* Customizer Preview */
     .cust-layout { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: start; }
     @media (max-width: 540px) { .cust-layout { grid-template-columns: 1fr; } }
     #previewCanvas {
@@ -305,7 +303,7 @@
     <div class="menu-card">
       <div class="title-banner">
         <h1>TACTICAL FRONT: VOXEL ASSAULT</h1>
-        <p>32-BIT EDITION // COVER AI, MULTI-PHASE BOSSES, TROPHY GEAR &amp; ONLINE CO-OP</p>
+        <p>32-BIT VOXEL PHYSICS // BLAST PITS, COVER AI, BOSSES &amp; ONLINE CO-OP</p>
       </div>
 
       <div class="grid-2">
@@ -313,7 +311,7 @@
           <h3>1. DEPLOYMENT SECTOR</h3>
           <div id="sector-buttons" class="sector-list"></div>
           <div style="font-size:11px;color:#9fb3c8;margin-bottom:9px;" id="sector-desc">
-            Golden ochre sand tiles, wind-rippled dunes, sandbag bunkers &amp; fuel drums.
+            Desert Outpost: Golden ochre sand, tire tracks, sandbag bunkers &amp; volatile drums.
           </div>
 
           <h3>2. ONLINE 2-PLAYER CO-OP LOBBY</h3>
@@ -362,7 +360,6 @@
         </div>
       </div>
 
-      <!-- LIVE 8-STAT DELTA COMPARISON BAR -->
       <div id="armory-stats-panel" class="delta-grid"></div>
 
       <div class="armory-tabs">
@@ -396,7 +393,7 @@
     // =========================================================================
     // 1. PERSISTENT PROFILE & SAFE SAVE SCHEMA MIGRATION
     // =========================================================================
-    const STORAGE_KEY = "tactical_front_full_32bit_v12";
+    const STORAGE_KEY = "tactical_front_voxel_physics_v14";
     const defaultProfile = () => ({
       salvage: 320,
       unlockedWeapons: ["m4a1", "mp5"],
@@ -410,7 +407,7 @@
       gearTiers: { kevlar: 1, boots: 1, rig: 1 },
       unlockedGadgets: ["frag"],
       equippedGadget: "frag",
-      trophies: [], // warden_plate, viper_visor, hydra_camo, valkyrie_helm, omega_crown
+      trophies: [],
       cosmetics: {
         camo: "navy",
         headgear: "helmet",
@@ -517,7 +514,7 @@
     };
 
     // =========================================================================
-    // 3. 4-VOICE WEB AUDIO CHIPTUNE SEQUENCER + 5 PER-BOSS THEMES
+    // 3. 4-VOICE WEB AUDIO CHIPTUNE SEQUENCER + 5 PER-BOSS THEMES + FALL WHISTLE
     // =========================================================================
     const BOSS_MUSIC_THEMES = {
       warden:   { bass: [73.4, 73.4, 87.3, 98.0, 73.4, 110.0, 98.0, 87.3], lead: [293.7, 349.2, 392.0, 440.0, 392.0, 349.2, 329.6, 293.7] },
@@ -583,6 +580,9 @@
         this.tone(118, 0.36, "sawtooth", 0.18, 25);
         this.tone(72, 0.42, "triangle", 0.16, 22);
       },
+      fallWhistle() {
+        this.tone(920, 0.65, "sine", 0.14, 140);
+      },
       ping() {
         this.tone(880, 0.07, "square", 0.08);
         setTimeout(() => this.tone(1320, 0.11, "square", 0.08), 75);
@@ -605,21 +605,16 @@
         const theme = bossActive ? (BOSS_MUSIC_THEMES[bossObj.bossId] || BOSS_MUSIC_THEMES.warden) : null;
         const bassArr = theme ? theme.bass : [110.0, 110.0, 130.8, 146.8, 110.0, 164.8, 146.8, 130.8];
 
-        // Voice 1: Driving Bassline
         this.tone(bassArr[s % 8], stepDur * 0.85, "triangle", 0.048);
-
-        // Voice 2: Percussion (Kick / Snare / Hi-Hat)
         if (s % 4 === 0) this.tone(64, 0.07, "sine", 0.075, 28);
         else if (s % 4 === 2) this.tone(240, 0.05, "square", 0.028, 85);
         else this.tone(920, 0.02, "square", 0.015);
 
-        // Voice 3: Arpeggiator
         if (s % 2 === 1) {
           const arpFreq = bassArr[(s + 2) % 8] * 2;
           this.tone(arpFreq, stepDur * 0.6, "triangle", 0.024);
         }
 
-        // Voice 4: Boss Lead & Twin-Lead Overdrive (<50% HP)
         if (bossActive && s % 2 === 0) {
           const leadFreq = theme.lead[(s >> 1) % 8];
           this.tone(leadFreq, stepDur * 0.78, "square", 0.034);
@@ -687,9 +682,12 @@
       covers: [],
       barrels: [],
       craters: [],
+      fallingEntities: [],
+      voxelBlocks: [],
       acidPools: [],
       bossTelegraphs: [],
       trophyDrops: [],
+      pickups: [],
       grenades: [],
       airstrikes: [],
       casings: [],
@@ -709,7 +707,55 @@
     };
 
     // =========================================================================
-    // 5. ONLINE 2-PLAYER ROOM-CODE CO-OP (CoopNet)
+    // 5. VOXEL SHATTER & TUMBLING PIT-FALL PHYSICS ENGINE
+    // =========================================================================
+    function spawnVoxelShatter(x, y, colors, count = 24, blastForce = 190) {
+      for (let i = 0; i < count; i++) {
+        if (state.voxelBlocks.length >= 220) state.voxelBlocks.shift();
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 45 + Math.random() * blastForce;
+        const size = (i % 4 === 0) ? 7 : ((i % 2 === 0) ? 5 : 4);
+        state.voxelBlocks.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          z: 4 + Math.random() * 10,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          vz: 95 + Math.random() * 150,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 18,
+          size,
+          color: colors[i % colors.length],
+          bounces: 0,
+          settled: false
+        });
+      }
+    }
+
+    function triggerPitFall(ent, crater, isPlayer = false) {
+      RetroAudio.fallWhistle();
+      state.fallingEntities.push({
+        x: ent.x,
+        y: ent.y,
+        tx: crater.x,
+        ty: crater.y,
+        scale: 1.0,
+        rot: ent.angle || 0,
+        timer: 0.72,
+        isPlayer,
+        color: isPlayer ? "#2b4c7e" : "#7f1d1d"
+      });
+      if (isPlayer) {
+        ent.fallingIntoPit = true;
+        addFeed("[HAZARD] YOU FELL INTO A BLAST CRATER!");
+      } else {
+        spawnBattlePickups(crater.x, crater.y, false);
+        addFeed("[PIT KILL] HOSTILE LAUNCHED INTO ABYSS!");
+      }
+    }
+
+    // =========================================================================
+    // 6. ONLINE 2-PLAYER ROOM-CODE CO-OP (PEERJS WEBRTC + LOCAL FALLBACK)
     // =========================================================================
     const CoopNet = {
       active: false,
@@ -718,37 +764,97 @@
       partnerConnected: false,
       syncTimer: 0,
       lastPartnerSeen: 0,
-      dbUrl: "",
+      peer: null,
+      conn: null,
       localChannel: null,
+      peerLibLoaded: false,
 
+      ensurePeerLib(cb) {
+        if (window.Peer) { this.peerLibLoaded = true; cb(true); return; }
+        if (!navigator.onLine) { cb(false); return; }
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+        s.onload = () => { this.peerLibLoaded = true; cb(true); };
+        s.onerror = () => cb(false);
+        document.head.appendChild(s);
+      },
       generateCode() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let out = "";
         for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
         return out;
       },
+      cleanup() {
+        if (this.conn) try { this.conn.close(); } catch (e) {}
+        if (this.peer) try { this.peer.destroy(); } catch (e) {}
+        if (this.localChannel) try { this.localChannel.close(); } catch (e) {}
+        this.conn = null;
+        this.peer = null;
+        this.localChannel = null;
+        this.partnerConnected = false;
+      },
       hostRoom() {
+        this.cleanup();
         this.active = true;
         this.isHost = true;
         this.roomCode = this.generateCode();
-        this.partnerConnected = false;
         this.setupLocalBus();
         updateLobbyUI();
+
+        this.ensurePeerLib((ok) => {
+          if (!ok || !this.active || !this.isHost) return;
+          try {
+            const peerId = "tfva-room-" + this.roomCode;
+            this.peer = new window.Peer(peerId);
+            this.peer.on("connection", (c) => {
+              this.conn = c;
+              this.wireConn(c);
+            });
+            this.peer.on("error", () => { /* graceful offline/local fallback */ });
+          } catch (e) {}
+        });
       },
       joinRoom(code) {
         const clean = (code || "").trim().toUpperCase();
         if (clean.length !== 4) return;
+        this.cleanup();
         this.active = true;
         this.isHost = false;
         this.roomCode = clean;
-        this.partnerConnected = true;
-        this.lastPartnerSeen = performance.now();
         this.setupLocalBus();
         this.broadcast({ type: "hello", room: clean, sectorIdx: state.sectorIdx });
         updateLobbyUI();
+
+        this.ensurePeerLib((ok) => {
+          if (!ok || !this.active || this.isHost) return;
+          try {
+            this.peer = new window.Peer();
+            this.peer.on("open", () => {
+              const c = this.peer.connect("tfva-room-" + clean, { reliable: false });
+              this.conn = c;
+              this.wireConn(c);
+            });
+            this.peer.on("error", () => {});
+          } catch (e) {}
+        });
+      },
+      wireConn(c) {
+        c.on("open", () => {
+          this.partnerConnected = true;
+          this.lastPartnerSeen = performance.now();
+          updateLobbyUI();
+          this.broadcast({ type: "hello", room: this.roomCode, sectorIdx: state.sectorIdx });
+        });
+        c.on("data", (data) => this.handleMessage(data));
+        c.on("close", () => {
+          if (this.partnerConnected) {
+            this.partnerConnected = false;
+            updateLobbyUI();
+            addFeed("[SQUAD] PARTNER DISCONNECTED - SOLO SCALE");
+          }
+        });
       },
       setupLocalBus() {
-        if (this.localChannel) try { this.localChannel.close(); } catch (e) {}
         if ("BroadcastChannel" in window) {
           this.localChannel = new BroadcastChannel("tactical_front_" + this.roomCode);
           this.localChannel.onmessage = (ev) => this.handleMessage(ev.data);
@@ -761,18 +867,17 @@
         if (this.localChannel) {
           try { this.localChannel.postMessage(payload); } catch (e) {}
         }
-        if (this.dbUrl) {
-          const slot = this.isHost ? "host" : "guest";
-          fetch(`${this.dbUrl}/rooms/${this.roomCode}/${slot}.json`, {
-            method: "PUT",
-            body: JSON.stringify(payload)
-          }).catch(() => {});
+        if (this.conn && this.conn.open) {
+          try { this.conn.send(payload); } catch (e) {}
         }
       },
       handleMessage(msg) {
         if (!msg || msg.room !== this.roomCode || msg.fromHost === this.isHost) return;
+        const wasConnected = this.partnerConnected;
         this.partnerConnected = true;
         this.lastPartnerSeen = performance.now();
+        if (!wasConnected) updateLobbyUI();
+
         if (msg.type === "hello") {
           updateLobbyUI();
           if (this.isHost) this.broadcast({ type: "welcome", sectorIdx: state.sectorIdx, mode: state.mode });
@@ -791,6 +896,24 @@
           state.ally.maxHp = msg.maxHp;
           state.ally.downed = !!msg.downed;
           state.ally.bleedTimer = msg.bleedTimer || 0;
+          if (msg.recoil) state.ally.recoil = msg.recoil;
+          if (msg.opt) state.ally.opt = msg.opt;
+          if (msg.muz) state.ally.muz = msg.muz;
+          if (msg.grip) state.ally.grip = msg.grip;
+        } else if (msg.type === "shot" && state.ally) {
+          state.ally.recoil = 4.2;
+          const ang = msg.angle;
+          const mx = state.ally.x + Math.cos(ang) * 21 - Math.sin(ang) * 6.5;
+          const my = state.ally.y + Math.sin(ang) * 21 + Math.cos(ang) * 6.5;
+          state.bullets.push({
+            x: mx, y: my,
+            vx: Math.cos(ang) * (msg.spd || 700),
+            vy: Math.sin(ang) * (msg.spd || 700),
+            dmg: msg.dmg || 22,
+            pierce: 1,
+            explosive: !!msg.explosive,
+            life: 0.85
+          });
         } else if (msg.type === "ping") {
           spawnPing(msg.kind, msg.x, msg.y, this.isHost ? "OP-2" : "OP-1", true);
         } else if (msg.type === "revive" && state.player && state.player.downed) {
@@ -811,18 +934,23 @@
             x: Math.round(p.x), y: Math.round(p.y),
             angle: Number(p.angle.toFixed(2)),
             hp: Math.round(p.hp), maxHp: p.maxHp,
-            downed: p.downed, bleedTimer: Number(p.bleedTimer.toFixed(1))
+            downed: p.downed, bleedTimer: Number(p.bleedTimer.toFixed(1)),
+            recoil: Number((p.recoil || 0).toFixed(1)),
+            opt: profile.equippedOptic,
+            muz: profile.equippedMuzzle,
+            grip: profile.equippedGrip
           });
         }
         if (this.partnerConnected && performance.now() - this.lastPartnerSeen > 12000) {
           this.partnerConnected = false;
+          updateLobbyUI();
           addFeed("[SQUAD] PARTNER DISCONNECTED - SOLO SCALE");
         }
       }
     };
 
     // =========================================================================
-    // 6. COMPUTED STATS, MEASURED TIER CURVES & PRO/CON TRADE-OFFS
+    // 7. COMPUTED STATS, MEASURED TIER CURVES & PRO/CON TRADE-OFFS
     // =========================================================================
     function getActiveWeapon() {
       const id = state.activeSlot === "primary" ? profile.equippedPrimary : profile.equippedSecondary;
@@ -841,7 +969,6 @@
       const boots = profile.gearTiers.boots || 1;
       const rig = profile.gearTiers.rig || 1;
 
-      // Measured +12% dmg / +8% fire-rate & reload per weapon tier
       const tierDmgM = 1 + (lvl - 1) * 0.12;
       const tierRpmM = 1 + (lvl - 1) * 0.08;
 
@@ -858,7 +985,7 @@
       const maxHp = 100 + (kevlar - 1) * 15;
       const dr = Math.min(0.24, (kevlar - 1) * 0.04);
       const rawMove = (1 + (boots - 1) * 0.055 - (kevlar - 1) * 0.01) * opt.moveM * muz.moveM * grp.moveM * gdg.moveM * (wpn.id === "mp5" ? 1.06 : 1.0);
-      const moveSpeed = 216 * Math.max(0.78, rawMove); // 78% minimum mobility floor
+      const moveSpeed = 216 * Math.max(0.78, rawMove);
       const dashDist = 142 * (1 - (rig - 1) * 0.015);
       const dashCd = 2.4 / (1 + (boots - 1) * 0.06);
       const scrapMult = 1 + (rig - 1) * 0.12;
@@ -871,7 +998,7 @@
     }
 
     // =========================================================================
-    // 7. 32-BIT THEMATIC ARENAS, STEPPED CRATERS & ARTICULATED HUMANOIDS
+    // 8. 32-BIT THEMATIC ARENAS, STEPPED CRATERS & ARTICULATED HUMANOIDS
     // =========================================================================
     function bakeSectorFloor(sector) {
       const ramp = PALETTE_32[sector.theme] || PALETTE_32.desert;
@@ -889,14 +1016,12 @@
           const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
 
           if (sector.theme === "desert") {
-            // Wind-rippled sand lines & desert stones
             if (h % 3 === 0) {
               floorCtx.fillStyle = ramp[2];
               floorCtx.fillRect(x + 4, y + 14, 24, 2);
               floorCtx.fillRect(x + 10, y + 26, 20, 2);
             }
           } else if (sector.theme === "jungle") {
-            // Fern fronds & mud puddles
             if (h % 4 === 0) {
               floorCtx.fillStyle = "#1d4ed8";
               floorCtx.globalAlpha = 0.28;
@@ -909,7 +1034,6 @@
               floorCtx.fillRect(x + 8, y + 14, 12, 4);
             }
           } else if (sector.theme === "city") {
-            // Aggregate asphalt & dashed yellow traffic lines
             if (Math.abs(y - WORLD_SIZE / 2) < 42 && (x / tile) % 2 === 0) {
               floorCtx.fillStyle = "#f4b41b";
               floorCtx.fillRect(x + 6, y + 18, 26, 4);
@@ -919,7 +1043,6 @@
               floorCtx.fillRect(x + 14, y + 14, 10, 10);
             }
           } else if (sector.theme === "arctic") {
-            // Translucent cyan glacial ice sheets & catwalk grates
             if (h % 4 === 0) {
               floorCtx.fillStyle = "#38bdf8";
               floorCtx.globalAlpha = 0.32;
@@ -931,7 +1054,6 @@
               floorCtx.fillRect(x + 4, y, 32, tile);
             }
           } else if (sector.theme === "citadel") {
-            // Checkered marble lobby & exposed rebar subfloor holes
             if (h % 6 === 0) {
               floorCtx.fillStyle = "#111827";
               floorCtx.fillRect(x + 6, y + 6, 26, 26);
@@ -947,12 +1069,10 @@
         }
       }
 
-      // Perimeter hazard border
       floorCtx.strokeStyle = "#f4b41b";
       floorCtx.lineWidth = 6;
       floorCtx.strokeRect(14, 14, WORLD_SIZE - 28, WORLD_SIZE - 28);
 
-      // Ambient directional lighting & vignette
       const grad = floorCtx.createRadialGradient(WORLD_SIZE / 2, WORLD_SIZE / 2, 220, WORLD_SIZE / 2, WORLD_SIZE / 2, WORLD_SIZE * 0.72);
       grad.addColorStop(0, "rgba(255,255,255,0.04)");
       grad.addColorStop(1, "rgba(0,0,0,0.36)");
@@ -985,7 +1105,7 @@
         }
       }
       drawSteppedPixelDisc(decalCtx, x, y, radius + 4, "#3b322b", 4);
-      drawSteppedPixelDisc(decalCtx, x, y, radius - 3, "#09080c", 4);
+      drawSteppedPixelDisc(decalCtx, x, y, radius - 3, "#060508", 4);
       decalCtx.fillStyle = "#ea580c";
       decalCtx.fillRect(Math.round(x - 6), Math.round(y - 2), 4, 4);
       decalCtx.fillRect(Math.round(x + 4), Math.round(y + 4), 4, 4);
@@ -1013,7 +1133,6 @@
       c.save();
       c.translate(ent.x, ent.y);
 
-      // Multi-ring ambient occlusion shadow
       c.fillStyle = "rgba(0,0,0,0.40)";
       c.fillRect(-13, -9, 26, 20);
 
@@ -1029,13 +1148,11 @@
 
       c.rotate(ent.angle);
 
-      // 1. Animated striding combat boots
       const stride = Math.sin(ent.walkPhase || 0) * 6;
       c.fillStyle = "#181c22";
       c.fillRect(-4 + stride, -9, 9, 5);
       c.fillRect(-4 - stride, 4, 9, 5);
 
-      // 2. Rear tactical pack / Medic cross pack
       c.fillStyle = palette.pack;
       c.fillRect(-13, -7, 6, 14);
       if (ent.kind === "medic") {
@@ -1046,28 +1163,23 @@
         c.fillRect(-12, -1, 4, 2);
       }
 
-      // 3. Contoured shoulders & tapered MOLLE plate carrier
       c.fillStyle = palette.suit;
       c.fillRect(-7, -12, 13, 24);
       c.fillStyle = palette.vest;
       c.fillRect(-5, -9, 11, 18);
-      // MOLLE pouches
       c.fillStyle = "rgba(255,255,255,0.14)";
       c.fillRect(1, -7, 3, 4);
       c.fillRect(1, 3, 3, 4);
 
-      // Scarf / Collar trim
       if (palette.scarf) {
         c.fillStyle = palette.scarf;
         c.fillRect(-7, -6, 3, 12);
       }
 
-      // Contoured shoulder pauldrons
       c.fillStyle = palette.pauldron;
       c.fillRect(-6, -13, 9, 5);
       c.fillRect(-6, 8, 9, 5);
 
-      // Heavy riot shield on left arm
       if (ent.kind === "heavy") {
         c.fillStyle = "#64748b";
         c.fillRect(6, -15, 5, 16);
@@ -1075,19 +1187,16 @@
         c.fillRect(7, -11, 2, 8);
       }
 
-      // 4. Off-center right-handed weapon stance (+6.5px lateral offset) & diagonal support forearm
       const kick = ent.recoil || 0;
       c.fillStyle = palette.suit;
-      c.fillRect(2, -5, 9, 4); // diagonal left forearm
-      c.fillRect(-1, 6, 9, 4); // right firing arm
+      c.fillRect(2, -5, 9, 4);
+      c.fillRect(-1, 6, 9, 4);
 
-      // Firearm receiver + barrel
       c.fillStyle = "#111827";
       c.fillRect(1 - kick, 5, 20, 4);
       c.fillStyle = "#64748b";
       c.fillRect(7 - kick, 6, 15, 2);
 
-      // Visible attachments
       if (optId !== "none_optic") {
         c.fillStyle = optId === "therm_optic" ? "#22c55e" : "#f59e0b";
         c.fillRect(5 - kick, 5, 5, 4);
@@ -1104,13 +1213,11 @@
         c.fillRect(9 - kick, 8, 5, 5);
       }
 
-      // Tactical laser sight line
       if (palette.laser) {
         c.fillStyle = palette.laser;
         c.fillRect(22 - kick, 6, 34, 1);
       }
 
-      // Muzzle flash bloom
       if (kick > 2.2) {
         c.fillStyle = "rgba(253, 224, 71, 0.85)";
         c.fillRect(23 - kick, 3, 8, 8);
@@ -1118,7 +1225,6 @@
         c.fillRect(24 - kick, 5, 5, 4);
       }
 
-      // 5. Distinct circular helmet & specular visor
       c.fillStyle = palette.helmet;
       c.fillRect(-5, -6, 11, 12);
       if (palette.helmetTrim) {
@@ -1143,17 +1249,15 @@
       const stride = Math.sin(b.walkPhase || 0) * 7;
 
       if (b.bossId === "viper") {
-        // Viper-X Gunship fuselage + rocket pods + spinning rotor blur
         c.fillStyle = "#1e293b";
         c.fillRect(-24, -12, 46, 24);
         c.fillStyle = "#334155";
-        c.fillRect(-10, -24, 16, 48); // stub wings
+        c.fillRect(-10, -24, 16, 48);
         c.fillStyle = "#ef4444";
         c.fillRect(2, -23, 10, 5);
         c.fillRect(2, 18, 10, 5);
         c.fillStyle = "#38bdf8";
         c.fillRect(10, -7, 10, 14);
-        // Translucent rotor blur disc
         c.fillStyle = "rgba(148, 163, 184, 0.22)";
         c.beginPath();
         c.arc(0, 0, 38, 0, Math.PI * 2);
@@ -1166,7 +1270,6 @@
         c.lineTo(Math.cos(rAng) * 36, Math.sin(rAng) * 36);
         c.stroke();
       } else if (b.bossId === "hydra") {
-        // Venom Hydra caterpillar treads & twin flame/acid turrets
         c.fillStyle = "#14532d";
         c.fillRect(-22, -24, 44, 8);
         c.fillRect(-22, 16, 44, 8);
@@ -1177,7 +1280,6 @@
         c.fillStyle = "#22c55e";
         c.fillRect(8, 7, 24, 6);
       } else {
-        // Iron Warden / Frost Valkyrie / Omega Overlord Heavy Exo-Mechs
         c.fillStyle = "#14181f";
         c.fillRect(-8 + stride, -19, 14, 8);
         c.fillRect(-8 - stride, 11, 14, 8);
@@ -1188,12 +1290,10 @@
         c.fillStyle = "#475569";
         c.fillRect(-12, -16, 24, 32);
 
-        // Twin arm-mounted autocannons / railguns
         c.fillStyle = "#0f172a";
         c.fillRect(4, -25, 30, 7);
         c.fillRect(4, 18, 30, 7);
 
-        // Frontal energy shield if active
         if (b.shieldActive) {
           c.strokeStyle = "#38bdf8";
           c.lineWidth = 4;
@@ -1202,7 +1302,6 @@
           c.stroke();
         }
 
-        // Cyclops command visor
         c.fillStyle = "#1e293b";
         c.fillRect(-6, -10, 16, 20);
         c.fillStyle = b.enraged ? "#ff2a2a" : "#38bdf8";
@@ -1213,7 +1312,7 @@
     }
 
     // =========================================================================
-    // 8. ARENA GENERATION, COVER-SEEKING AI, END-OF-LEVEL BOSSES & TROPHIES
+    // 9. ARENA GENERATION, COVER-SEEKING AI, END-OF-LEVEL BOSSES & TROPHIES
     // =========================================================================
     function buildArena() {
       const sector = SECTORS[state.sectorIdx];
@@ -1221,9 +1320,12 @@
       state.covers = [];
       state.barrels = [];
       state.craters = [];
+      state.fallingEntities = [];
+      state.voxelBlocks = [];
       state.acidPools = [];
       state.bossTelegraphs = [];
       state.trophyDrops = [];
+      state.pickups = [];
       state.grenades = [];
       state.airstrikes = [];
       state.bullets = [];
@@ -1261,7 +1363,6 @@
         const dx = cx - threatX;
         const dy = cy - threatY;
         const len = Math.hypot(dx, dy) || 1;
-        // Position on the sheltered side opposite the player's line of sight
         const sx = cx + (dx / len) * (Math.max(c.w, c.h) * 0.5 + 22);
         const sy = cy + (dy / len) * (Math.max(c.w, c.h) * 0.5 + 22);
         if (sx < 40 || sx > WORLD_SIZE - 40 || sy < 40 || sy > WORLD_SIZE - 40) continue;
@@ -1362,6 +1463,38 @@
       updateHudText();
     }
 
+    function spawnBattlePickups(x, y, isBoss = false) {
+      const scrapCount = isBoss ? 8 : 2;
+      for (let i = 0; i < scrapCount; i++) {
+        if (state.pickups.length >= 90) state.pickups.shift();
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 65 + Math.random() * 115;
+        state.pickups.push({
+          type: "scrap",
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          val: isBoss ? 25 : (10 + Math.floor(Math.random() * 8)),
+          life: 24.0
+        });
+      }
+      // ~32% chance for standard enemies to drop a field Medkit (guaranteed 2 from Bosses)
+      const hpDrops = isBoss ? 2 : (Math.random() < 0.34 ? 1 : 0);
+      for (let h = 0; h < hpDrops; h++) {
+        if (state.pickups.length >= 90) state.pickups.shift();
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 55 + Math.random() * 90;
+        state.pickups.push({
+          type: "medkit",
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          val: isBoss ? 35 : 22,
+          life: 26.0
+        });
+      }
+    }
+
     function addFeed(text) {
       const box = document.getElementById("killfeed");
       const el = document.createElement("div");
@@ -1380,15 +1513,16 @@
       RetroAudio.explosion();
       state.shake = Math.min(18, state.shake + 11);
       spawnShockwave(x, y, radius + 16, "#ff9f1c");
+      spawnVoxelShatter(x, y, ["#ff6b35", "#f4b41b", "#475569", "#1e293b"], 22, 230);
 
       if (createCrater) {
-        if (state.craters.length >= 24) state.craters.shift();
+        if (state.craters.length >= 26) state.craters.shift();
         const cr = Math.round(radius * 0.56);
         state.craters.push({ x, y, r: cr });
         stampPixelCraterDecal(x, y, cr);
       }
 
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 18; i++) {
         if (state.particles.length >= 160) break;
         const ang = Math.random() * Math.PI * 2;
         const spd = 70 + Math.random() * 240;
@@ -1412,8 +1546,17 @@
           const falloff = 1 - dist / (radius + 1);
           damageEnemy(e, damage * Math.max(0.35, falloff), true);
           if (!e.isBoss) {
-            e.x += (dx / dist) * 38;
-            e.y += (dy / dist) * 38;
+            e.x += (dx / dist) * 58;
+            e.y += (dy / dist) * 58;
+            // Check if explosive knockback launched the enemy into an open blast pit!
+            for (const cr of state.craters) {
+              if ((e.x - cr.x) ** 2 + (e.y - cr.y) ** 2 < (cr.r * 0.72) ** 2) {
+                e.hp = 0;
+                e.pitKilled = true;
+                triggerPitFall(e, cr, false);
+                break;
+              }
+            }
           }
         }
       }
@@ -1434,7 +1577,6 @@
     function damageEnemy(e, rawDmg, isExplosive = false) {
       let dmg = rawDmg;
       if (e.isBoss) {
-        // Boss ballistic plating & 6% max-HP single-hit cap
         const resist = e.exposedTimer > 0 ? 0.08 : (e.shieldActive && !isExplosive ? 0.55 : 0.28);
         dmg = Math.min(e.maxHp * 0.06, dmg * (1 - resist));
       } else if (e.armor && !isExplosive) {
@@ -1444,7 +1586,6 @@
     }
 
     function triggerBossDefeatCinematic(b) {
-      // Unique multi-stage defeat destruction sequence + Trophy Blueprint Drop
       const stages = 5;
       for (let s = 0; s < stages; s++) {
         setTimeout(() => {
@@ -1452,6 +1593,7 @@
           const oy = b.y + (Math.random() - 0.5) * 48;
           const col = b.bossId === "valkyrie" ? "#38bdf8" : (b.bossId === "hydra" ? "#22c55e" : "#f4b41b");
           spawnShockwave(ox, oy, 75 + s * 14, col);
+          spawnVoxelShatter(ox, oy, [col, "#475569", "#f4b41b", "#1e293b"], 18, 220);
           RetroAudio.explosion();
           if (s === stages - 1) {
             spawnExplosion(b.x, b.y, 120, 0, b.bossId === "viper");
@@ -1484,7 +1626,7 @@
     }
 
     // =========================================================================
-    // 9. INPUT HANDLING (TRUE MULTI-TOUCH + DESKTOP WASD/MOUSE)
+    // 10. INPUT HANDLING (TRUE MULTI-TOUCH + DESKTOP WASD/MOUSE)
     // =========================================================================
     const keys = {};
     const mouse = { x: viewW / 2, y: viewH / 2, active: false };
@@ -1584,21 +1726,21 @@
     }
 
     // =========================================================================
-    // 10. PLAYER ACTIONS (DASH, GADGETS, RELOAD, SWAP, PING)
+    // 11. PLAYER ACTIONS (DASH, GADGETS, RELOAD, SWAP, PING)
     // =========================================================================
     function triggerDash() {
       const p = state.player;
-      if (!p || p.downed || state.dashCooldown > 0) return;
+      if (!p || p.downed || p.fallingIntoPit || state.dashCooldown > 0) return;
       const stats = getComputedWeaponStats();
       state.dashCooldown = stats.dashCd;
-      state.dashTimer = 0.18;
-      p.vx = Math.cos(p.angle) * (stats.dashDist / 0.18);
-      p.vy = Math.sin(p.angle) * (stats.dashDist / 0.18);
+      state.dashTimer = 0.22; // Airborne vault window across blast craters
+      p.vx = Math.cos(p.angle) * (stats.dashDist / 0.22);
+      p.vy = Math.sin(p.angle) * (stats.dashDist / 0.22);
       RetroAudio.tone(360, 0.11, "triangle", 0.08, 180);
     }
 
     function triggerReload() {
-      if (!state.player || state.player.downed || state.reloadTimer > 0) return;
+      if (!state.player || state.player.downed || state.player.fallingIntoPit || state.reloadTimer > 0) return;
       const stats = getComputedWeaponStats();
       if (state.ammo[state.activeSlot] >= stats.magCap) return;
       state.reloadTimer = stats.reloadTime;
@@ -1607,7 +1749,7 @@
     }
 
     function triggerWeaponSwap() {
-      if (!state.player || state.player.downed) return;
+      if (!state.player || state.player.downed || state.player.fallingIntoPit) return;
       state.activeSlot = state.activeSlot === "primary" ? "secondary" : "primary";
       state.reloadTimer = 0;
       state.sustainedShots = 0;
@@ -1618,7 +1760,7 @@
 
     function triggerGadget() {
       const p = state.player;
-      if (!p || p.downed || state.gadgetCooldown > 0) return;
+      if (!p || p.downed || p.fallingIntoPit || state.gadgetCooldown > 0) return;
       const stats = getComputedWeaponStats();
       const gdg = stats.gdg;
       state.gadgetCooldown = gdg.cd;
@@ -1665,7 +1807,7 @@
     }
 
     // =========================================================================
-    // 11. SIMULATION UPDATE LOOP (60 FPS FRAME-RATE INDEPENDENT)
+    // 12. SIMULATION UPDATE LOOP (60 FPS FRAME-RATE INDEPENDENT)
     // =========================================================================
     function lerpAngle(a, b, t) {
       let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -1694,8 +1836,51 @@
       state.time += dt;
       if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 32);
 
+      // Update tumbling pit-fall animations
+      compactArray(state.fallingEntities, (fe) => {
+        fe.timer -= dt;
+        fe.x += (fe.tx - fe.x) * (1 - Math.exp(-8 * dt));
+        fe.y += (fe.ty - fe.y) * (1 - Math.exp(-8 * dt));
+        fe.scale = Math.max(0, fe.timer / 0.72);
+        fe.rot += dt * 11;
+        if (fe.timer <= 0) {
+          if (fe.isPlayer) endMission(false, "FELL INTO BLAST CRATER");
+          return false;
+        }
+        return true;
+      });
+
+      // Update 3D physics voxel debris blocks (bounce & stamp permanently onto decalCanvas)
+      compactArray(state.voxelBlocks, (vb) => {
+        vb.x += vb.vx * dt;
+        vb.y += vb.vy * dt;
+        vb.z += vb.vz * dt;
+        vb.vz -= 540 * dt; // Gravity
+        vb.rot += vb.vRot * dt;
+        if (vb.z <= 0) {
+          vb.z = 0;
+          vb.bounces++;
+          if (vb.bounces >= 2 || Math.abs(vb.vz) < 35) {
+            // Stamp permanent 32-bit voxel rubble onto decalCanvas
+            decalCtx.save();
+            decalCtx.translate(Math.round(vb.x), Math.round(vb.y));
+            decalCtx.rotate(vb.rot);
+            decalCtx.fillStyle = "rgba(0,0,0,0.45)";
+            decalCtx.fillRect(-vb.size / 2 + 1, -vb.size / 2 + 1, vb.size, vb.size);
+            decalCtx.fillStyle = vb.color;
+            decalCtx.fillRect(-vb.size / 2, -vb.size / 2, vb.size, vb.size);
+            decalCtx.restore();
+            return false;
+          }
+          vb.vz = -vb.vz * 0.42;
+          vb.vx *= 0.58;
+          vb.vy *= 0.58;
+        }
+        return true;
+      });
+
       const p = state.player;
-      if (!p) return;
+      if (!p || p.fallingIntoPit) return;
       const stats = getComputedWeaponStats();
 
       if (state.fireCooldown > 0) state.fireCooldown -= dt;
@@ -1733,11 +1918,12 @@
       if (mLen > 0.12 && !p.downed) p.walkPhase += dt * 13;
       resolveCircleCover(p);
 
-      // Blast crater abyss hazard (vaultable while dashing) & Acid pools
+      // Instant-Death Blast Crater Pit Fall Hazard (unless vaulting with DASH!) & Acid pools
       if (state.dashTimer <= 0 && !p.downed) {
         for (const cr of state.craters) {
-          if ((p.x - cr.x) ** 2 + (p.y - cr.y) ** 2 < (cr.r * 0.68) ** 2) {
-            p.hp -= 34 * dt;
+          if ((p.x - cr.x) ** 2 + (p.y - cr.y) ** 2 < (cr.r * 0.62) ** 2) {
+            triggerPitFall(p, cr, true);
+            return;
           }
         }
         for (const ap of state.acidPools) {
@@ -1746,6 +1932,46 @@
           }
         }
       }
+
+      // Magnetic pull & collection for Scrap Currency and Health Medkits
+      const magnetRadiusSq = 135 * 135;
+      compactArray(state.pickups, (pk) => {
+        pk.life -= dt;
+        if (pk.life <= 0) return false;
+        pk.x += pk.vx * dt;
+        pk.y += pk.vy * dt;
+        pk.vx *= Math.pow(0.06, dt);
+        pk.vy *= Math.pow(0.06, dt);
+
+        if (!p.downed) {
+          const dx = p.x - pk.x;
+          const dy = p.y - pk.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < magnetRadiusSq) {
+            const dist = Math.sqrt(dSq) || 1;
+            const pull = 340 * (1 - dist / 145) + 120;
+            pk.x += (dx / dist) * pull * dt;
+            pk.y += (dy / dist) * pull * dt;
+          }
+          if (dSq <= 24 * 24) {
+            if (pk.type === "scrap") {
+              const gained = Math.max(1, Math.round(pk.val * stats.scrapMult));
+              state.salvageEarned += gained;
+              profile.salvage += gained;
+              saveProfile();
+              RetroAudio.tone(1046, 0.05, "square", 0.06, 1318);
+              addFeed(`+${gained} SCRAP RECOVERED`);
+            } else if (pk.type === "medkit") {
+              const healed = Math.min(stats.maxHp - p.hp, pk.val);
+              p.hp = Math.min(stats.maxHp, p.hp + pk.val);
+              RetroAudio.tone(587, 0.08, "triangle", 0.08, 880);
+              addFeed(healed > 0 ? `+${Math.ceil(healed)} HP MEDKIT` : "MEDKIT COLLECTED (MAX HP)");
+            }
+            return false;
+          }
+        }
+        return true;
+      });
 
       // Collect Boss Trophy Blueprint drops
       for (let i = state.trophyDrops.length - 1; i >= 0; i--) {
@@ -1812,7 +2038,6 @@
           const muzzleX = p.x + Math.cos(p.angle) * 21 - Math.sin(p.angle) * 6.5;
           const muzzleY = p.y + Math.sin(p.angle) * 21 + Math.cos(p.angle) * 6.5;
 
-          // Airborne spinning brass casing
           if (state.casings.length < 90 && !stats.wpn.explosive) {
             const ejectAng = p.angle + Math.PI * 0.55 + (Math.random() - 0.5) * 0.4;
             state.casings.push({
@@ -1825,7 +2050,6 @@
             });
           }
 
-          // M249 SAW sustained-fire ramp-up stability
           const lmgBonus = (stats.wpn.id === "m249" && state.sustainedShots > 5) ? 0.68 : 1.0;
           const finalSpread = stats.spread * lmgBonus;
 
@@ -1839,6 +2063,15 @@
               pierce: stats.pierce,
               explosive: stats.wpn.explosive,
               life: stats.range / stats.wpn.speed
+            });
+          }
+          if (CoopNet.active && CoopNet.partnerConnected) {
+            CoopNet.broadcast({
+              type: "shot",
+              angle: Number(p.angle.toFixed(2)),
+              spd: stats.wpn.speed,
+              dmg: Math.round(stats.damage),
+              explosive: stats.wpn.explosive
             });
           }
           if (state.ammo[state.activeSlot] === 0) triggerReload();
@@ -1876,6 +2109,7 @@
         for (const c of state.covers) {
           if (b.x >= c.x && b.x <= c.x + c.w && b.y >= c.y && b.y <= c.y + c.h) {
             c.hp -= b.dmg * 0.45;
+            spawnVoxelShatter(b.x, b.y, [c.color, c.trim, "#94a3b8"], 4, 95);
             if (b.explosive) spawnExplosion(b.x, b.y, 108, b.dmg, true);
             return false;
           }
@@ -1897,16 +2131,7 @@
               return false;
             }
             damageEnemy(e, b.dmg, false);
-            for (let k = 0; k < 3; k++) {
-              if (state.particles.length < 160) {
-                state.particles.push({
-                  x: b.x, y: b.y,
-                  vx: (Math.random() - 0.5) * 140,
-                  vy: (Math.random() - 0.5) * 140,
-                  life: 0.2, maxLife: 0.2, size: 3, color: "#f4b41b"
-                });
-              }
-            }
+            spawnVoxelShatter(b.x, b.y, ["#dc2626", "#f4b41b", "#475569"], 3, 110);
             b.pierce--;
             if (b.pierce <= 0) return false;
           }
@@ -1914,11 +2139,10 @@
         return true;
       });
 
-      // Remove destroyed covers & stamp rubble
+      // Remove destroyed covers & burst into voxel cubes
       compactArray(state.covers, (c) => {
         if (c.hp <= 0) {
-          decalCtx.fillStyle = "rgba(25,22,20,0.48)";
-          decalCtx.fillRect(c.x, c.y, c.w, c.h);
+          spawnVoxelShatter(c.x + c.w / 2, c.y + c.h / 2, [c.color, c.trim, "#334155"], 18, 175);
           return false;
         }
         return true;
@@ -1929,7 +2153,6 @@
       compactArray(state.grenades, (g) => {
         g.x += g.vx * dt; g.y += g.vy * dt;
         g.vx *= Math.pow(0.18, dt); g.vy *= Math.pow(0.18, dt);
-        // Bounce off covers
         for (const c of state.covers) {
           if (g.x >= c.x && g.x <= c.x + c.w && g.y >= c.y && g.y <= c.y + c.h) {
             g.vx = -g.vx * 0.6; g.vy = -g.vy * 0.6;
@@ -1995,16 +2218,19 @@
       let activeBoss = null;
       compactArray(state.enemies, (e) => {
         if (e.hp <= 0) {
-          const reward = Math.round((e.isBoss ? 180 : 20) * stats.scrapMult);
-          state.salvageEarned += reward;
-          profile.salvage += reward;
-          saveProfile();
-          if (e.isBoss) {
-            addFeed(`[DEFEATED] ${e.name} (+${reward} SCRAP)!`);
-            triggerBossDefeatCinematic(e);
-          } else {
-            addFeed(`HOSTILE DOWN (+${reward} SCRAP)`);
-            spawnShockwave(e.x, e.y, 30, "#ef4444");
+          if (!e.pitKilled) {
+            spawnBattlePickups(e.x, e.y, e.isBoss);
+            if (e.isBoss) {
+              addFeed(`[DEFEATED] ${e.name} SHATTERED!`);
+              triggerBossDefeatCinematic(e);
+            } else {
+              const colors = e.kind === "heavy"
+                ? ["#3f3f46", "#71717a", "#ef4444", "#18181b"]
+                : (e.kind === "rusher" ? ["#991b1b", "#ef4444", "#facc15", "#1c1917"] : ["#7f1d1d", "#dc2626", "#475569", "#f4b41b"]);
+              spawnVoxelShatter(e.x, e.y, colors, 22, 210);
+              spawnShockwave(e.x, e.y, 32, "#ef4444");
+              addFeed("HOSTILE SHATTERED!");
+            }
           }
           return false;
         }
@@ -2024,7 +2250,6 @@
 
         if (e.stunTimer > 0) { e.stunTimer -= dt; return true; }
 
-        // Select closest living operative
         let target = p;
         if (CoopNet.active && CoopNet.partnerConnected && state.ally && !state.ally.downed) {
           const dP = (p.x - e.x) ** 2 + (p.y - e.y) ** 2;
@@ -2037,7 +2262,6 @@
         e.angle = lerpAngle(e.angle, Math.atan2(dy, dx), 1 - Math.exp(-10 * dt));
 
         if (e.isBoss) {
-          // Boss movement & telegraphed special attacks
           if (dist > 185) {
             e.x += (dx / dist) * e.speed * dt;
             e.y += (dy / dist) * e.speed * dt;
@@ -2056,7 +2280,7 @@
           e.specialCd -= dt;
           if (e.specialCd <= 0) {
             e.specialCd = e.enraged ? 3.2 : 4.6;
-            e.exposedTimer = 1.6; // Weakpoint window right after signature attack
+            e.exposedTimer = 1.6;
             if (e.bossId === "warden") {
               e.shieldActive = !e.shieldActive;
               e.x += Math.cos(e.angle) * 75;
@@ -2080,7 +2304,6 @@
             }
           }
         } else {
-          // Standard Trooper Tactical Cover-Seeking & Archetype AI
           e.aiTimer -= dt;
           if (e.aiTimer <= 0 && (e.kind === "rifle" || e.kind === "sniper" || e.kind === "medic")) {
             e.aiTimer = 1.6 + Math.random();
@@ -2107,7 +2330,6 @@
             resolveCircleCover(e);
           }
 
-          // Medic heals nearby wounded allies
           if (e.kind === "medic") {
             e.healCd -= dt;
             if (e.healCd <= 0) {
@@ -2175,7 +2397,7 @@
         return pg.life > 0;
       });
 
-      // Downed / Defeat check
+      // Player HP zero -> explode into voxel blocks or enter downed state in Co-op
       if (p.hp <= 0) {
         p.hp = 0;
         const coopAlive = CoopNet.active && CoopNet.partnerConnected && state.ally && !state.ally.downed;
@@ -2186,9 +2408,13 @@
             addFeed("[MAYDAY] YOU ARE DOWN! CALL FOR REVIVE!");
           }
           p.bleedTimer -= dt;
-          if (p.bleedTimer <= 0) endMission(false);
+          if (p.bleedTimer <= 0) {
+            spawnVoxelShatter(p.x, p.y, ["#2b4c7e", "#3b82f6", "#ef4444", "#f4b41b"], 28, 220);
+            endMission(false, "BLED OUT IN ACTION");
+          }
         } else {
-          endMission(false);
+          spawnVoxelShatter(p.x, p.y, ["#2b4c7e", "#3b82f6", "#ef4444", "#f4b41b"], 28, 220);
+          endMission(false, "OPERATIVE KIA");
           return;
         }
       }
@@ -2206,11 +2432,10 @@
             } else if (!state.bossSpawnedThisLevel) {
               spawnSectorBoss();
             } else if (state.trophyDrops.length === 0) {
-              endMission(true);
+              endMission(true, "SECTOR SECURED!");
               return;
             }
           } else {
-            // Endless Survival: boss every 5th wave
             if (state.wave % 5 === 0 && !state.bossSpawnedThisLevel) {
               spawnSectorBoss();
             } else {
@@ -2228,7 +2453,7 @@
     }
 
     // =========================================================================
-    // 12. RENDER LOOP
+    // 13. RENDER LOOP
     // =========================================================================
     function renderGame() {
       ctx.fillStyle = "#0b0f14";
@@ -2245,6 +2470,16 @@
       ctx.drawImage(floorCanvas, 0, 0);
       ctx.drawImage(decalCanvas, 0, 0);
 
+      // Animated hazard warning ticks around open blast craters
+      const pulseTick = (Math.sin(state.time * 7) + 1) * 0.5;
+      for (const cr of state.craters) {
+        ctx.strokeStyle = `rgba(239, 68, 68, ${0.32 + pulseTick * 0.35})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cr.x, cr.y, cr.r * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // Acid Pools
       for (const ap of state.acidPools) {
         ctx.fillStyle = "rgba(34, 197, 94, 0.36)";
@@ -2253,7 +2488,7 @@
         ctx.fill();
       }
 
-      // Covers with 32-bit bevel & damage cracks
+      // Covers
       for (const c of state.covers) {
         ctx.fillStyle = "rgba(0,0,0,0.36)";
         ctx.fillRect(c.x + 4, c.y + 5, c.w, c.h);
@@ -2272,6 +2507,31 @@
         ctx.fillRect(b.x - 11, b.y - 13, 22, 26);
         ctx.fillStyle = "#f4b41b";
         ctx.fillRect(b.x - 11, b.y - 3, 22, 6);
+      }
+
+      // Physical Scrap Currency & Health Medkit Pickups
+      for (const pk of state.pickups) {
+        const bob = Math.sin(state.time * 7 + pk.x) * 2.5;
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        ctx.fillRect(pk.x - 6, pk.y + 4, 12, 4);
+        if (pk.type === "scrap") {
+          ctx.fillStyle = "#f4b41b";
+          ctx.fillRect(pk.x - 6, pk.y - 6 + bob, 12, 12);
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(pk.x - 3, pk.y - 3 + bob, 6, 6);
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(pk.x - 6, pk.y - 6 + bob, 12, 12);
+        } else {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(pk.x - 7, pk.y - 6 + bob, 14, 12);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(pk.x - 2, pk.y - 4 + bob, 4, 8);
+          ctx.fillRect(pk.x - 5, pk.y - 1 + bob, 10, 2);
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(pk.x - 7, pk.y - 6 + bob, 14, 12);
+        }
       }
 
       // Collectible Boss Trophy Blueprint Drops
@@ -2317,6 +2577,19 @@
         ctx.fillRect(g.x - 5, g.y - 5, 10, 10);
       }
 
+      // Tumbling Pit-Fall Entities
+      for (const fe of state.fallingEntities) {
+        ctx.save();
+        ctx.translate(fe.x, fe.y);
+        ctx.scale(fe.scale, fe.scale);
+        ctx.rotate(fe.rot);
+        ctx.fillStyle = fe.color;
+        ctx.fillRect(-10, -10, 20, 20);
+        ctx.fillStyle = "#f4b41b";
+        ctx.fillRect(-4, -4, 8, 8);
+        ctx.restore();
+      }
+
       // Enemies & Bosses
       for (const e of state.enemies) {
         if (e.isBoss) {
@@ -2331,12 +2604,10 @@
                 : { suit: "#5c2b29", vest: "#3b1d1c", pauldron: "#7c3aed", pack: "#2e1a19", helmet: "#3b1d1c", visor: "#ff595e" }));
           drawHumanoidOperative(ctx, e, pal);
 
-          // 8-bit blue shield icon overhead when in tactical cover
           if (e.inCover) {
             ctx.fillStyle = "#38bdf8";
             ctx.fillRect(e.x - 4, e.y - e.r - 21, 8, 7);
           }
-          // Enemy HP bar
           ctx.fillStyle = "#111827";
           ctx.fillRect(e.x - 13, e.y - e.r - 11, 26, 4);
           ctx.fillStyle = "#ef4444";
@@ -2356,9 +2627,14 @@
 
       // Co-op Partner Operative
       if (CoopNet.active && CoopNet.partnerConnected && state.ally) {
-        drawHumanoidOperative(ctx, state.ally, {
-          suit: "#991b1b", vest: "#451a03", pauldron: "#d97706", pack: "#78350f", helmet: "#b45309", visor: "#fef08a", laser: "rgba(250,204,21,0.32)"
-        });
+        drawHumanoidOperative(
+          ctx,
+          state.ally,
+          { suit: "#991b1b", vest: "#451a03", pauldron: "#d97706", pack: "#78350f", helmet: "#b45309", visor: "#fef08a", laser: "rgba(250,204,21,0.32)" },
+          state.ally.opt || "none_optic",
+          state.ally.muz || "none_muzzle",
+          state.ally.grip || "none_grip"
+        );
         if (state.ally.reviveProgress > 0) {
           ctx.strokeStyle = "#60a5fa";
           ctx.lineWidth = 3;
@@ -2368,8 +2644,8 @@
         }
       }
 
-      // Local Player Operative + Sightline Ring
-      if (state.player) {
+      // Local Player Operative + Sightline Ring (elevated scale when dashing over pits!)
+      if (state.player && !state.player.fallingIntoPit) {
         const stats = getComputedWeaponStats();
         ctx.strokeStyle = "rgba(127, 176, 105, 0.14)";
         ctx.lineWidth = 1;
@@ -2377,6 +2653,12 @@
         ctx.arc(state.player.x, state.player.y, stats.range, 0, Math.PI * 2);
         ctx.stroke();
 
+        ctx.save();
+        if (state.dashTimer > 0) {
+          ctx.translate(state.player.x, state.player.y);
+          ctx.scale(1.22, 1.22);
+          ctx.translate(-state.player.x, -state.player.y);
+        }
         drawHumanoidOperative(
           ctx,
           state.player,
@@ -2385,6 +2667,7 @@
           profile.equippedMuzzle,
           profile.equippedGrip
         );
+        ctx.restore();
 
         if (state.reloadTimer > 0) {
           const pct = 1 - (state.reloadTimer / stats.reloadTime);
@@ -2393,6 +2676,18 @@
           ctx.fillStyle = "#f4b41b";
           ctx.fillRect(state.player.x - 18, state.player.y + 20, 36 * pct, 4);
         }
+      }
+
+      // Airborne 3D Voxel Debris Blocks
+      for (const vb of state.voxelBlocks) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        ctx.fillRect(vb.x - vb.size / 2, vb.y - vb.size / 2 + 4, vb.size, vb.size);
+        ctx.translate(vb.x, vb.y - vb.z * 0.45);
+        ctx.rotate(vb.rot);
+        ctx.fillStyle = vb.color;
+        ctx.fillRect(-vb.size / 2, -vb.size / 2, vb.size, vb.size);
+        ctx.restore();
       }
 
       // Airborne Brass Casings & Projectiles
@@ -2442,10 +2737,49 @@
       }
 
       ctx.restore();
+
+      // Offscreen Directional Edge Chevrons (Co-op Partner, Active Boss & Squad Pings)
+      const margin = 24;
+      const indicators = [];
+      if (CoopNet.active && CoopNet.partnerConnected && state.ally) {
+        indicators.push({ x: state.ally.x, y: state.ally.y, color: "#60a5fa", label: state.ally.downed ? "REVIVE!" : "OP-2" });
+      }
+      for (const e of state.enemies) {
+        if (e.isBoss) indicators.push({ x: e.x, y: e.y, color: "#ef4444", label: "BOSS" });
+      }
+      for (const pg of state.pings) {
+        indicators.push({ x: pg.x, y: pg.y, color: pg.color, label: pg.label.split(" ")[0] });
+      }
+      for (const ind of indicators) {
+        const sx = ind.x - camLeft;
+        const sy = ind.y - camTop;
+        if (sx < 0 || sx > viewW || sy < 0 || sy > viewH) {
+          const cx = viewW / 2, cy = viewH / 2;
+          const ang = Math.atan2(sy - cy, sx - cx);
+          const ix = Math.max(margin, Math.min(viewW - margin, cx + Math.cos(ang) * (viewW * 0.44)));
+          const iy = Math.max(margin, Math.min(viewH - margin, cy + Math.sin(ang) * (viewH * 0.42)));
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.rotate(ang);
+          ctx.fillStyle = ind.color;
+          ctx.beginPath();
+          ctx.moveTo(8, 0);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-6, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = ind.color;
+          ctx.font = "bold 9px Courier New";
+          ctx.textAlign = "center";
+          ctx.fillText(ind.label, ix, iy - 9);
+        }
+      }
     }
 
     // =========================================================================
-    // 13. UI, ARMORY, CUSTOMIZER & LOBBY CONTROLLERS
+    // 14. UI, ARMORY, CUSTOMIZER & LOBBY CONTROLLERS
     // =========================================================================
     function updateHudText(activeBoss = null) {
       const p = state.player;
@@ -2776,6 +3110,7 @@
         recoil: 0,
         vx: 0, vy: 0,
         chillTimer: 0,
+        fallingIntoPit: false,
         downed: false,
         bleedTimer: 0
       };
@@ -2806,7 +3141,7 @@
       document.getElementById("touch-controls").classList.remove("hidden-layer");
     }
 
-    function endMission(victory) {
+    function endMission(victory, customTitle = null) {
       state.mode = victory ? "victory" : "gameover";
       document.getElementById("hud").classList.add("hidden-layer");
       document.getElementById("boss-hud").classList.add("hidden-layer");
@@ -2814,7 +3149,7 @@
       document.getElementById("ping-bar").classList.add("hidden-layer");
       const modal = document.getElementById("screen-modal");
       modal.classList.remove("hidden-layer");
-      document.getElementById("modal-title").textContent = victory ? "SECTOR SECURED!" : "OPERATIVE KIA";
+      document.getElementById("modal-title").textContent = customTitle || (victory ? "SECTOR SECURED!" : "OPERATIVE KIA");
       document.getElementById("modal-body").textContent = `Scrap Recovered: +${state.salvageEarned} | Waves Cleared: ${victory ? state.maxWaves : state.wave - 1}`;
       document.getElementById("btn-modal-resume").textContent = "REDEPLOY";
     }
@@ -2832,7 +3167,6 @@
       }
     }
 
-    // Wire up UI buttons
     const sectorBtns = document.getElementById("sector-buttons");
     SECTORS.forEach((s, i) => {
       const btn = document.createElement("button");
@@ -2912,7 +3246,7 @@
     bindInstantTap("btn-swap", triggerWeaponSwap);
 
     // =========================================================================
-    // 14. MAIN ANIMATION LOOP
+    // 15. MAIN ANIMATION LOOP
     // =========================================================================
     updateLobbyUI();
     let lastTs = performance.now();
