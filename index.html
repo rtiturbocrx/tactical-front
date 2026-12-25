@@ -17,7 +17,7 @@
       font-family: 'Courier New', Courier, monospace;
       touch-action: none;
     }
-    canvas {
+    canvas#gameCanvas {
       display: block; width: 100vw; height: 100vh;
       image-rendering: pixelated; image-rendering: crisp-edges;
     }
@@ -36,91 +36,100 @@
     /* HUD */
     #hud {
       position: fixed; inset: 0; pointer-events: none; z-index: 15;
-      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .hud-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .hud-panel {
-      background: rgba(11, 15, 20, 0.86);
+      background: rgba(11, 15, 20, 0.88);
       border: 2px solid #2b3a4a;
       box-shadow: 0 3px 0 #05080b;
-      padding: 6px 10px;
+      padding: 6px 9px;
       pointer-events: auto;
     }
-    .stat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12px; font-weight: bold; }
+    .stat-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 11px; font-weight: bold; }
     .stat-row:last-child { margin-bottom: 0; }
     .bar-track {
-      width: 126px; height: 11px; background: #151d26; border: 1px solid #3c4f63; position: relative; overflow: hidden;
+      width: 118px; height: 10px; background: #151d26; border: 1px solid #3c4f63; position: relative; overflow: hidden;
     }
     .bar-fill { height: 100%; transition: width 0.08s linear; }
     #hp-fill { background: linear-gradient(90deg, #c93b2b, #38b764); width: 100%; }
     #ammo-fill { background: #f4b41b; width: 100%; }
     #ally-fill { background: #3b82f6; width: 100%; }
-    .low-ammo-pulse { animation: pulseRed 0.45s infinite alternate; color: #ff595e !important; }
-    @keyframes pulseRed { from { opacity: 1; } to { opacity: 0.45; } }
+    .low-ammo-pulse { animation: pulseRed 0.42s infinite alternate; color: #ff595e !important; }
+    @keyframes pulseRed { from { opacity: 1; } to { opacity: 0.4; } }
 
     .hud-center-top {
       text-align: center; pointer-events: none;
-      background: rgba(11, 15, 20, 0.82); border: 2px solid #2b3a4a; padding: 5px 14px;
+      background: rgba(11, 15, 20, 0.85); border: 2px solid #2b3a4a; padding: 5px 12px;
     }
-    .sector-tag { font-size: 11px; color: #7fb069; letter-spacing: 1px; font-weight: bold; }
-    .wave-tag { font-size: 15px; color: #f4b41b; font-weight: bold; }
+    .sector-tag { font-size: 10px; color: #7fb069; letter-spacing: 1px; font-weight: bold; }
+    .wave-tag { font-size: 14px; color: #f4b41b; font-weight: bold; }
+
+    /* BOSS HUD BAR */
+    #boss-hud {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      width: min(440px, 84vw); z-index: 16; pointer-events: none;
+      background: rgba(14, 10, 16, 0.92); border: 2px solid #ef4444;
+      box-shadow: 0 4px 0 #050508; padding: 5px 10px;
+    }
+    .boss-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; margin-bottom: 4px; }
+    .boss-track {
+      width: 100%; height: 12px; background: #1f1218; border: 1px solid #7f1d1d; position: relative;
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 19%, rgba(0,0,0,0.45) 20%);
+    }
+    #boss-hp-fill { height: 100%; background: linear-gradient(90deg, #991b1b, #ef4444, #f59e0b); width: 100%; transition: width 0.08s linear; }
 
     .hud-right-top { display: flex; gap: 6px; align-items: flex-start; }
     .hud-btn {
       background: #18222d; color: #e6edf3; border: 2px solid #3c4f63;
-      padding: 6px 9px; font-family: inherit; font-size: 11px; font-weight: bold;
+      padding: 6px 8px; font-family: inherit; font-size: 11px; font-weight: bold;
       cursor: pointer; pointer-events: auto; box-shadow: 0 2px 0 #05080b;
     }
     .hud-btn:active { transform: translateY(2px); box-shadow: none; }
 
     /* Ping Quick Bar */
     #ping-bar {
-      position: fixed; top: 54px; right: 12px; z-index: 22;
-      display: flex; flex-direction: column; gap: 5px;
-      background: rgba(11, 15, 20, 0.94); border: 2px solid #4c6680; padding: 6px;
+      position: fixed; top: 52px; right: 12px; z-index: 22;
+      display: flex; flex-direction: column; gap: 4px;
+      background: rgba(11, 15, 20, 0.95); border: 2px solid #38bdf8; padding: 6px;
       pointer-events: auto;
     }
     .ping-opt {
       background: #16202a; color: #e6edf3; border: 1px solid #3c4f63;
-      padding: 6px 10px; font-family: inherit; font-size: 11px; font-weight: bold;
+      padding: 6px 9px; font-family: inherit; font-size: 11px; font-weight: bold;
       text-align: left; cursor: pointer;
     }
     .ping-opt:active { background: #263849; }
 
     /* Killfeed Ticker */
     #killfeed {
-      position: fixed; left: 12px; bottom: 138px; z-index: 16;
+      position: fixed; left: 12px; bottom: 146px; z-index: 16;
       display: flex; flex-direction: column; gap: 3px; pointer-events: none;
-      max-width: 260px;
+      max-width: 275px;
     }
     .feed-item {
-      background: rgba(11, 15, 20, 0.78); border-left: 3px solid #f4b41b;
+      background: rgba(11, 15, 20, 0.82); border-left: 3px solid #f4b41b;
       padding: 2px 7px; font-size: 11px; color: #d0dce8;
     }
 
-    /* Touch Controls */
-    #touch-controls {
-      position: fixed; inset: 0; pointer-events: none; z-index: 18;
-    }
+    /* Multi-Touch Controls */
+    #touch-controls { position: fixed; inset: 0; pointer-events: none; z-index: 18; }
     #joy-zone {
-      position: absolute; left: 0; bottom: 0; width: 46vw; height: 65vh;
+      position: absolute; left: 0; bottom: 0; width: 46vw; height: 68vh;
       pointer-events: auto;
     }
     #joy-base {
-      position: absolute; width: 104px; height: 104px; border-radius: 50%;
-      border: 2px solid rgba(127, 176, 105, 0.55);
-      background: rgba(15, 22, 30, 0.35);
+      position: absolute; width: 106px; height: 106px; border-radius: 50%;
+      border: 2px solid rgba(127, 176, 105, 0.6);
+      background: rgba(15, 22, 30, 0.36);
       transform: translate(-50%, -50%);
       display: none; pointer-events: none;
     }
     #joy-knob {
       position: absolute; width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(127, 176, 105, 0.85); border: 2px solid #e6edf3;
-      transform: translate(-50%, -50%);
-      left: 50%; top: 50%;
+      background: rgba(127, 176, 105, 0.88); border: 2px solid #e6edf3;
+      transform: translate(-50%, -50%); left: 50%; top: 50%;
     }
     #action-stack {
       position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
@@ -129,46 +138,44 @@
     }
     .act-btn {
       width: 68px; height: 68px; border-radius: 8px;
-      background: rgba(20, 29, 39, 0.88); border: 2px solid #4c6680;
+      background: rgba(20, 29, 39, 0.9); border: 2px solid #4c6680;
       color: #f0f6fc; font-family: inherit; font-size: 11px; font-weight: bold;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative; overflow: hidden; box-shadow: 0 3px 0 #05080b;
     }
     .act-btn:active { transform: translateY(2px); box-shadow: none; }
     .act-cd {
-      position: absolute; inset: 0; background: rgba(244, 180, 27, 0.28);
+      position: absolute; inset: 0; background: rgba(244, 180, 27, 0.3);
       transform-origin: bottom; pointer-events: none;
     }
 
     /* Overlay Screens */
     .overlay-screen {
-      position: fixed; inset: 0; z-index: 30;
-      background: rgba(8, 12, 16, 0.92);
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(8, 12, 16, 0.94);
       display: flex; align-items: center; justify-content: center;
-      padding: 14px; overflow-y: auto;
+      padding: 12px; overflow-y: auto; touch-action: manipulation;
     }
     .menu-card {
-      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      width: 100%; max-width: 840px; max-height: 94vh; overflow-y: auto;
       background: #101720; border: 3px solid #3c4f63;
-      box-shadow: 0 8px 0 #040608; padding: 16px;
+      box-shadow: 0 8px 0 #040608; padding: 14px;
     }
     .title-banner {
-      text-align: center; border-bottom: 2px solid #263442; padding-bottom: 10px; margin-bottom: 12px;
+      text-align: center; border-bottom: 2px solid #263442; padding-bottom: 9px; margin-bottom: 11px;
     }
     .title-banner h1 {
-      font-size: clamp(20px, 4vw, 30px); color: #f4b41b; letter-spacing: 2px;
+      font-size: clamp(19px, 3.8vw, 28px); color: #f4b41b; letter-spacing: 2px;
       text-shadow: 2px 2px 0 #5c2b16;
     }
-    .title-banner p { font-size: 12px; color: #8fa6bc; margin-top: 4px; }
+    .title-banner p { font-size: 11px; color: #8fa6bc; margin-top: 3px; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 660px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    .box-section {
-      background: #151f2b; border: 2px solid #293847; padding: 10px;
-    }
+    .box-section { background: #151f2b; border: 2px solid #293847; padding: 10px; }
     .box-section h3 {
-      font-size: 13px; color: #7fb069; margin-bottom: 8px; border-bottom: 1px solid #293847; padding-bottom: 4px;
+      font-size: 12px; color: #7fb069; margin-bottom: 7px; border-bottom: 1px solid #293847; padding-bottom: 4px;
     }
     .btn-primary {
       width: 100%; padding: 11px; background: #2e7d32; color: #fff;
@@ -177,21 +184,21 @@
     }
     .btn-primary:active { transform: translateY(2px); box-shadow: none; }
     .btn-sec {
-      padding: 8px 10px; background: #1e2c3a; color: #e6edf3;
-      border: 2px solid #455c73; font-family: inherit; font-size: 12px; font-weight: bold;
+      padding: 7px 9px; background: #1e2c3a; color: #e6edf3;
+      border: 2px solid #455c73; font-family: inherit; font-size: 11px; font-weight: bold;
       cursor: pointer;
     }
     .btn-sec.active { border-color: #f4b41b; background: #2b3b4c; color: #f4b41b; }
 
-    .sector-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .sector-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
     .coop-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
     .code-input {
-      width: 84px; padding: 7px; background: #0b0f14; border: 2px solid #455c73;
-      color: #f4b41b; font-family: inherit; font-size: 14px; font-weight: bold;
+      width: 78px; padding: 6px; background: #0b0f14; border: 2px solid #455c73;
+      color: #f4b41b; font-family: inherit; font-size: 13px; font-weight: bold;
       text-align: center; text-transform: uppercase;
     }
-    .armory-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .armory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .armory-tabs { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+    .armory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
     .item-card {
       background: #16212e; border: 2px solid #2e4052; padding: 8px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
@@ -199,6 +206,23 @@
     .item-card.equipped { border-color: #7fb069; background: #192924; }
     .pro-txt { color: #66bb6a; font-size: 11px; }
     .con-txt { color: #ef5350; font-size: 11px; }
+
+    /* Stat Delta Bars in Armory */
+    .delta-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px;
+      background: #0d131a; border: 1px solid #293847; padding: 7px; margin-bottom: 10px; font-size: 10px;
+    }
+    .delta-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .delta-bar { flex: 1; height: 6px; background: #1a2430; border: 1px solid #334155; }
+    .delta-fill { height: 100%; background: #38bdf8; }
+
+    /* Customizer Preview */
+    .cust-layout { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: start; }
+    @media (max-width: 540px) { .cust-layout { grid-template-columns: 1fr; } }
+    #previewCanvas {
+      width: 140px; height: 140px; background: #0b0f14; border: 2px solid #3c4f63;
+      image-rendering: pixelated; display: block; margin: 0 auto;
+    }
   </style>
 </head>
 <body>
@@ -225,8 +249,8 @@
           <div class="bar-track"><div id="ally-fill" class="bar-fill"></div></div>
           <span id="ally-text">READY</span>
         </div>
-        <div class="stat-row" style="font-size:11px;color:#9fb3c8;">
-          <span>SALVAGE: <strong id="hud-salvage" style="color:#f4b41b;">0</strong></span>
+        <div class="stat-row" style="font-size:10px;color:#9fb3c8;">
+          <span>SCRAP: <strong id="hud-salvage" style="color:#f4b41b;">0</strong></span>
           <span>|</span>
           <span id="hud-gadget">M67 FRAG</span>
         </div>
@@ -235,13 +259,22 @@
       <div class="hud-center-top">
         <div id="hud-sector" class="sector-tag">SECTOR 1: SCORCHED DUNES</div>
         <div id="hud-wave" class="wave-tag">WAVE 1 / 5</div>
-        <div id="hud-enemies" style="font-size:11px;color:#cbd5e1;">HOSTILES: 0</div>
+        <div id="hud-enemies" style="font-size:10px;color:#cbd5e1;">HOSTILES: 0</div>
       </div>
 
       <div class="hud-right-top">
         <button id="btn-ping-toggle" class="hud-btn" style="border-color:#38bdf8;color:#7dd3fc;">PING [C]</button>
         <button id="btn-pause" class="hud-btn">PAUSE</button>
       </div>
+    </div>
+
+    <!-- BOSS HEALTH & PHASE BAR -->
+    <div id="boss-hud" class="hidden-layer">
+      <div class="boss-header">
+        <span id="boss-name-label" style="color:#fca5a5;">IRON WARDEN</span>
+        <span id="boss-phase-label" style="color:#f4b41b;">PHASE 1 // ARMORED</span>
+      </div>
+      <div class="boss-track"><div id="boss-hp-fill"></div></div>
     </div>
 
     <div id="ping-bar" class="hidden-layer">
@@ -262,7 +295,7 @@
     <div id="action-stack">
       <button id="btn-swap" class="act-btn"><span>SWAP</span><span style="font-size:9px;color:#9fb3c8;">[Q]</span></button>
       <button id="btn-reload" class="act-btn"><span>RELOAD</span><span style="font-size:9px;color:#9fb3c8;">[R]</span></button>
-      <button id="btn-gadget" class="act-btn"><div id="cd-gadget" class="act-cd" style="transform:scaleY(0)"></div><span>GADGET</span><span style="font-size:9px;color:#f4b41b;">[G]</span></button>
+      <button id="btn-gadget" class="act-btn"><div id="cd-gadget" class="act-cd" style="transform:scaleY(0)"></div><span>GADGET</span><span style="font-size:9px;color:#f4b41b;">[E]</span></button>
       <button id="btn-dash" class="act-btn"><div id="cd-dash" class="act-cd" style="transform:scaleY(0)"></div><span>DASH</span><span style="font-size:9px;color:#66bb6a;">[SPACE]</span></button>
     </div>
   </div>
@@ -272,15 +305,15 @@
     <div class="menu-card">
       <div class="title-banner">
         <h1>TACTICAL FRONT: VOXEL ASSAULT</h1>
-        <p>32-BIT TOP-DOWN TACTICAL SHOOTER // ONLINE CO-OP &amp; CAMPAIGN</p>
+        <p>32-BIT EDITION // COVER AI, MULTI-PHASE BOSSES, TROPHY GEAR &amp; ONLINE CO-OP</p>
       </div>
 
       <div class="grid-2">
         <div class="box-section">
           <h3>1. DEPLOYMENT SECTOR</h3>
           <div id="sector-buttons" class="sector-list"></div>
-          <div style="font-size:11px;color:#9fb3c8;margin-bottom:10px;" id="sector-desc">
-            Arid outpost ruins with destructible sandstone barriers and fuel barrels.
+          <div style="font-size:11px;color:#9fb3c8;margin-bottom:9px;" id="sector-desc">
+            Golden ochre sand tiles, wind-rippled dunes, sandbag bunkers &amp; fuel drums.
           </div>
 
           <h3>2. ONLINE 2-PLAYER CO-OP LOBBY</h3>
@@ -299,12 +332,12 @@
         <div class="box-section" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <h3>3. OPERATIVE READINESS</h3>
-            <p style="font-size:12px;margin-bottom:6px;">Salvage Bank: <strong id="menu-salvage" style="color:#f4b41b;">0</strong></p>
+            <p style="font-size:12px;margin-bottom:5px;">Scrap Salvage: <strong id="menu-salvage" style="color:#f4b41b;">0</strong> | Boss Trophies: <strong id="menu-trophies" style="color:#38bdf8;">0/5</strong></p>
             <p style="font-size:11px;color:#9fb3c8;margin-bottom:8px;" id="loadout-summary">
-              Primary: M4A1 Carbine | Sidearm: M9 Tactical | Gadget: M67 Frag
+              Primary: M4A1 Carbine (Lv1) | Sidearm: MP5-SD | Gadget: M67 Frag
             </p>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-              <button id="btn-open-armory" class="btn-sec" style="border-color:#f4b41b;color:#f4b41b;">OPEN ARMORY</button>
+              <button id="btn-open-armory" class="btn-sec" style="border-color:#f4b41b;color:#f4b41b;">ARMORY &amp; CUSTOMIZER</button>
               <button id="btn-toggle-bgm" class="btn-sec">BGM: ON</button>
               <button id="btn-toggle-crt" class="btn-sec">CRT: ON</button>
             </div>
@@ -315,34 +348,39 @@
     </div>
   </div>
 
-  <!-- ARMORY OVERLAY -->
+  <!-- ARMORY & CUSTOMIZER OVERLAY -->
   <div id="screen-armory" class="overlay-screen hidden-layer">
     <div class="menu-card">
       <div class="title-banner" style="display:flex;justify-content:space-between;align-items:center;">
         <div style="text-align:left;">
-          <h1 style="font-size:20px;">TACTICAL ARMORY</h1>
-          <p>PRO / CON BALLISTIC TUNING &amp; GEAR UPGRADES</p>
+          <h1 style="font-size:19px;">TACTICAL ARMORY &amp; APPEARANCE</h1>
+          <p>6 FIREARMS, UPGRADE TIERS, PRO/CON ATTACHMENTS &amp; BOSS TROPHY GEAR</p>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:13px;color:#f4b41b;font-weight:bold;">SALVAGE: <span id="armory-salvage">0</span></div>
+          <div style="font-size:12px;color:#f4b41b;font-weight:bold;">SCRAP: <span id="armory-salvage">0</span></div>
           <button id="btn-close-armory" class="btn-sec" style="margin-top:4px;">BACK TO LOBBY</button>
         </div>
       </div>
+
+      <!-- LIVE 8-STAT DELTA COMPARISON BAR -->
+      <div id="armory-stats-panel" class="delta-grid"></div>
+
       <div class="armory-tabs">
-        <button class="btn-sec active" data-tab="weapons">WEAPONS</button>
+        <button class="btn-sec active" data-tab="weapons">WEAPONS (6)</button>
         <button class="btn-sec" data-tab="attachments">ATTACHMENTS</button>
-        <button class="btn-sec" data-tab="gear">TACTICAL GEAR</button>
+        <button class="btn-sec" data-tab="gear">SOLDIER GEAR</button>
         <button class="btn-sec" data-tab="gadgets">GADGETS</button>
+        <button class="btn-sec" data-tab="customizer" style="border-color:#38bdf8;color:#7dd3fc;">CUSTOMIZER &amp; TROPHIES</button>
       </div>
-      <div id="armory-items" class="armory-grid"></div>
+      <div id="armory-items"></div>
     </div>
   </div>
 
   <!-- PAUSE / RESULT OVERLAY -->
   <div id="screen-modal" class="overlay-screen hidden-layer">
     <div class="menu-card" style="max-width:440px;text-align:center;">
-      <h2 id="modal-title" style="color:#f4b41b;font-size:22px;margin-bottom:8px;">MISSION PAUSED</h2>
-      <p id="modal-body" style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">Tactical hold active.</p>
+      <h2 id="modal-title" style="color:#f4b41b;font-size:21px;margin-bottom:8px;">MISSION PAUSED</h2>
+      <p id="modal-body" style="font-size:12px;color:#cbd5e1;margin-bottom:14px;">Tactical hold active.</p>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button id="btn-modal-resume" class="btn-primary">RESUME OPERATION</button>
         <button id="btn-modal-bgm" class="btn-sec">BGM: ON</button>
@@ -356,14 +394,15 @@
     "use strict";
 
     // =========================================================================
-    // 1. PERSISTENT PROFILE & SAFE STORAGE
+    // 1. PERSISTENT PROFILE & SAFE SAVE SCHEMA MIGRATION
     // =========================================================================
-    const STORAGE_KEY = "tactical_front_save_v4";
+    const STORAGE_KEY = "tactical_front_full_32bit_v12";
     const defaultProfile = () => ({
-      salvage: 250,
-      unlockedWeapons: ["m4a1", "m9"],
+      salvage: 320,
+      unlockedWeapons: ["m4a1", "mp5"],
+      weaponLevels: { m4a1: 1, mp5: 1, m870: 1, mk14: 1, m249: 1, m72: 1 },
       equippedPrimary: "m4a1",
-      equippedSecondary: "m9",
+      equippedSecondary: "mp5",
       unlockedAttachments: ["none_optic", "none_muzzle", "none_grip"],
       equippedOptic: "none_optic",
       equippedMuzzle: "none_muzzle",
@@ -371,7 +410,13 @@
       gearTiers: { kevlar: 1, boots: 1, rig: 1 },
       unlockedGadgets: ["frag"],
       equippedGadget: "frag",
-      trophies: [],
+      trophies: [], // warden_plate, viper_visor, hydra_camo, valkyrie_helm, omega_crown
+      cosmetics: {
+        camo: "navy",
+        headgear: "helmet",
+        visor: "cyan",
+        scarf: "gold"
+      },
       bgm: true,
       crt: true
     });
@@ -383,9 +428,11 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           profile = Object.assign(defaultProfile(), parsed);
+          profile.weaponLevels = Object.assign(defaultProfile().weaponLevels, parsed.weaponLevels || {});
           profile.gearTiers = Object.assign({ kevlar: 1, boots: 1, rig: 1 }, parsed.gearTiers || {});
+          profile.cosmetics = Object.assign(defaultProfile().cosmetics, parsed.cosmetics || {});
         }
-      } catch (e) { /* ignore storage restrictions */ }
+      } catch (e) {}
     }
     function saveProfile() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (e) {}
@@ -393,46 +440,93 @@
     loadProfile();
 
     // =========================================================================
-    // 2. GAME DATA DEFINITIONS (SECTORS, WEAPONS, ATTACHMENTS, GEAR, BOSSES)
+    // 2. 32-BIT COLOR RAMPS, SECTORS, 6 FIREARMS, ATTACHMENTS, TROPHIES & BOSSES
     // =========================================================================
+    const PALETTE_32 = {
+      desert: ["#c9a66b", "#b58e52", "#9c763e", "#7d5b2d", "#5c411e"],
+      jungle: ["#4c7a47", "#3b6337", "#2b4d29", "#1e381d", "#132613"],
+      city:   ["#646e7a", "#505863", "#3e454f", "#2e343c", "#1f242b"],
+      arctic: ["#b6d4e8", "#94b8d1", "#7299b5", "#527894", "#385770"],
+      citadel:["#544b66", "#413952", "#312a40", "#221d2e", "#16121f"]
+    };
+
     const SECTORS = [
-      { id: 0, name: "SECTOR 1: SCORCHED DUNES", desc: "Arid outpost ruins with sandstone cover and volatile fuel barrels.", floorBase: "#8c6d46", floorAlt: "#7a5d3b", grid: "#694e30", cover: "#b58e58", bossName: "IRON WARDEN" },
-      { id: 1, name: "SECTOR 2: EMERALD CANOPY", desc: "Overgrown jungle bunker with timber barricades and ambush flanks.", floorBase: "#2d4c34", floorAlt: "#25402b", grid: "#1d3322", cover: "#5c4433", bossName: "VIPER-X GUNSHIP" },
-      { id: 2, name: "SECTOR 3: METRO RUINS", desc: "Shattered concrete transit concourse with heavy ballistic dividers.", floorBase: "#464d56", floorAlt: "#3b424a", grid: "#2f353c", cover: "#6c7682", bossName: "VENOM HYDRA" },
-      { id: 3, name: "SECTOR 4: FROSTLINE STATION", desc: "Sub-zero arctic radar array with reinforced cryo-containers.", floorBase: "#688296", floorAlt: "#5b7487", grid: "#4d6475", cover: "#9cb6c9", bossName: "FROST VALKYRIE" },
-      { id: 4, name: "SECTOR 5: SHATTERED CITADEL", desc: "Obsidian command fortress defended by elite shock troopers.", floorBase: "#2b2633", floorAlt: "#231f2a", grid: "#1a1720", cover: "#4d445c", bossName: "OMEGA OVERLORD" },
-      { id: 5, name: "ENDLESS SURVIVAL", desc: "Escalating waves of hostiles and recurring boss deployments.", floorBase: "#343b42", floorAlt: "#2b3137", grid: "#21262b", cover: "#5a6570", bossName: "APEX COMMANDER" }
+      { id: 0, name: "SECTOR 01: SCORCHED DUNES", theme: "desert", desc: "Desert Outpost: Golden ochre sand, tire tracks, sandbag bunkers & volatile drums.", bossId: "warden", bossName: "IRON WARDEN", bossTitle: "ARMORED SIEGE JUGGERNAUT", trophyId: "warden_plate", trophyName: "Warden Siege Plate" },
+      { id: 1, name: "SECTOR 02: EMERALD CANOPY", theme: "jungle", desc: "Jungle Compound: Mossy clearings, fern clusters, temple stone walls & mud trails.", bossId: "viper", bossName: "VIPER-X GUNSHIP", bossTitle: "TWIN-ROTOR ASSAULT DRONE", trophyId: "viper_visor", trophyName: "Viper-X Flight Visor" },
+      { id: 2, name: "SECTOR 03: METRO RUINS", theme: "city", desc: "Urban City: Cracked asphalt streets, yellow lane lines, Jersey barriers & brick ruins.", bossId: "hydra", bossName: "VENOM HYDRA", bossTitle: "TWIN-TURRET FLAME & ACID TANK", trophyId: "hydra_camo", trophyName: "Hydra Hazard Camo" },
+      { id: 3, name: "SECTOR 04: FROSTLINE STATION", theme: "arctic", desc: "Arctic Radar Base: Snow drifts, translucent cyan ice sheets & heated steel catwalks.", bossId: "valkyrie", bossName: "FROST VALKYRIE", bossTitle: "EXPERIMENTAL CRYO-RAILGUN MECH", trophyId: "valkyrie_helm", trophyName: "Valkyrie Cryo Helm" },
+      { id: 4, name: "SECTOR 05: SHATTERED CITADEL", theme: "citadel", desc: "Destroyed Interior: Checkered lobby tiles, exposed rebar holes & shattered glass.", bossId: "omega", bossName: "OMEGA OVERLORD", bossTitle: "SUPREME DREADNOUGHT FLAGSHIP", trophyId: "omega_crown", trophyName: "Omega Dreadnought Crown" },
+      { id: 5, name: "ENDLESS SURVIVAL", theme: "city", desc: "Escalating reinforcement surges with recurring Sector Bosses every 5th wave.", bossId: "omega", bossName: "APEX DREADNOUGHT", bossTitle: "ENDLESS COMMAND UNIT", trophyId: "omega_crown", trophyName: "Omega Dreadnought Crown" }
     ];
 
-    const WEAPONS = {
-      m4a1: { id: "m4a1", name: "M4A1 CARBINE", slot: "primary", cost: 0, dmg: 24, rpm: 560, mag: 30, reload: 1.45, spread: 0.055, speed: 680, pellets: 1, pro: "+Balanced RoF & handling", con: "-Moderate armor punch" },
-      m870: { id: "m870", name: "M870 BREACHER", slot: "primary", cost: 220, dmg: 16, rpm: 95, mag: 7, reload: 1.75, spread: 0.22, speed: 560, pellets: 6, pro: "+Devastating 6-pellet burst", con: "-Short range & tight tube" },
-      mk14: { id: "mk14", name: "MK14 EBR", slot: "primary", cost: 340, dmg: 58, rpm: 220, mag: 14, reload: 1.65, spread: 0.018, speed: 860, pellets: 1, pro: "+High-caliber precision", con: "-Heavier recoil & smaller mag" },
-      m249: { id: "m249", name: "M249 SAW", slot: "primary", cost: 480, dmg: 21, rpm: 740, mag: 75, reload: 2.55, spread: 0.095, speed: 650, pellets: 1, pro: "+75-round belt suppression", con: "-Slow reload & hip spread" },
-      m9:   { id: "m9",   name: "M9 TACTICAL", slot: "secondary", cost: 0, dmg: 20, rpm: 380, mag: 15, reload: 1.05, spread: 0.045, speed: 620, pellets: 1, pro: "+Fast draw & +6% mobility", con: "-Light 9mm stopping power" }
+    const WEAPON_DEFS = {
+      m4a1: { id: "m4a1", name: "M4A1 CARBINE", slot: "primary", cost: 0,   dmg: 24, rpm: 560, mag: 30, reload: 1.45, spread: 0.052, range: 450, speed: 700, pellets: 1, pierce: 1, explosive: false, pro: "+Versatile RoF & accuracy", con: "-Standard 5.56mm penetration" },
+      mp5:  { id: "mp5",  name: "MP5-SD SMG",   slot: "secondary", cost: 0, dmg: 18, rpm: 760, mag: 28, reload: 1.15, spread: 0.068, range: 360, speed: 640, pellets: 1, pierce: 0, explosive: false, pro: "+760 RPM & +6% mobility", con: "-Shorter range & light caliber" },
+      m870: { id: "m870", name: "M870 BREACHER",slot: "primary", cost: 220, dmg: 16, rpm: 96,  mag: 7,  reload: 1.75, spread: 0.22,  range: 270, speed: 580, pellets: 6, pierce: 1, explosive: false, pro: "+6-pellet close-range devastation", con: "-Tight tube & short effective range" },
+      mk14: { id: "mk14", name: "MK14 EBR",     slot: "primary", cost: 340, dmg: 58, rpm: 225, mag: 14, reload: 1.65, spread: 0.018, range: 560, speed: 880, pellets: 1, pierce: 2, explosive: false, pro: "+High-caliber armor-piercing DMR", con: "-Slower cyclic rate & 14-rd mag" },
+      m249: { id: "m249", name: "M249 SAW",     slot: "primary", cost: 480, dmg: 21, rpm: 740, mag: 75, reload: 2.50, spread: 0.092, range: 440, speed: 660, pellets: 1, pierce: 1, explosive: false, pro: "+75-round belt & sustained stability", con: "-2.5s box reload & hip spread" },
+      m72:  { id: "m72",  name: "M72 LAW",      slot: "secondary", cost: 560, dmg: 145, rpm: 48, mag: 2, reload: 2.30, spread: 0.025, range: 520, speed: 520, pellets: 1, pierce: 3, explosive: true, pro: "+Crater-blasting HEAT warheads", con: "-2-tube capacity & heavy backblast" }
     };
 
-    const ATTACHMENTS = {
-      none_optic:  { id: "none_optic",  type: "optic",  name: "IRON SIGHTS", cost: 0,   dmgM: 1.0,  spreadM: 1.0,  moveM: 1.0,  reloadM: 1.0, pro: "+Unobstructed reflex view", con: "-No zoom bonus" },
-      acog_optic:  { id: "acog_optic",  type: "optic",  name: "4X ACOG SCOPE", cost: 160, dmgM: 1.12, spreadM: 0.72, moveM: 0.95, reloadM: 1.0, pro: "+28% tighter spread, +12% dmg", con: "-5% move speed" },
-      therm_optic: { id: "therm_optic", type: "optic",  name: "THERMAL OPTIC", cost: 280, dmgM: 1.18, spreadM: 0.80, moveM: 0.94, reloadM: 1.04, pro: "+Target highlight & +18% dmg", con: "-6% move speed" },
-      none_muzzle: { id: "none_muzzle", type: "muzzle", name: "STANDARD BARREL", cost: 0, dmgM: 1.0,  spreadM: 1.0,  moveM: 1.0,  reloadM: 1.0, pro: "+Factory balance", con: "-Standard muzzle flash" },
-      supp_muzzle: { id: "supp_muzzle", type: "muzzle", name: "SUPPRESSOR", cost: 180,     dmgM: 0.95, spreadM: 0.82, moveM: 0.97, reloadM: 1.0, pro: "+Stealth acoustic profile & -18% spread", con: "-5% dmg, -3% move" },
-      hvy_muzzle:  { id: "hvy_muzzle",  type: "muzzle", name: "HEAVY COMPENSATOR", cost: 240, dmgM: 1.16, spreadM: 0.88, moveM: 0.95, reloadM: 1.0, pro: "+16% muzzle velocity & dmg", con: "-5% move speed" },
-      none_grip:   { id: "none_grip",   type: "grip",   name: "STOCK HANDGUARD", cost: 0, dmgM: 1.0,  spreadM: 1.0,  moveM: 1.0,  reloadM: 1.0, pro: "+Neutral weight", con: "-No recoil bonus" },
-      ang_grip:    { id: "ang_grip",    type: "grip",   name: "ANGLED FOREGRIP", cost: 150, dmgM: 1.0, spreadM: 0.86, moveM: 1.06, reloadM: 0.90, pro: "+6% move speed & +10% reload", con: "-Less vertical stabilization" },
-      drum_grip:   { id: "drum_grip",   type: "grip",   name: "EXTENDED DRUM", cost: 260, dmgM: 1.0,  spreadM: 1.08, moveM: 0.94, reloadM: 1.15, magM: 1.45, pro: "+45% magazine capacity", con: "-6% move, +15% reload time" }
+    const ATTACHMENT_DEFS = {
+      none_optic:  { id: "none_optic",  type: "optic",  name: "IRON SIGHTS",      cost: 0,   dmgM: 1.0,  rpmM: 1.0,  rangeM: 1.0,  spreadM: 1.0,  lockM: 1.0,  noiseM: 1.0,  moveM: 1.0,  reloadM: 1.0,  pierceB: 0, pro: "+Unobstructed peripheral sight", con: "-No magnification bonus" },
+      rdot_optic:  { id: "rdot_optic",  type: "optic",  name: "RED DOT SIGHT",    cost: 120, dmgM: 1.04, rpmM: 0.97, rangeM: 1.12, spreadM: 0.90, lockM: 1.16, noiseM: 1.0,  moveM: 0.99, reloadM: 1.0,  pierceB: 0, pro: "+16% Lock Speed & +12% Range", con: "-3% Fire Rate (housing weight)" },
+      acog_optic:  { id: "acog_optic",  type: "optic",  name: "4X ACOG SCOPE",    cost: 190, dmgM: 1.12, rpmM: 1.0,  rangeM: 1.26, spreadM: 0.78, lockM: 0.88, noiseM: 1.0,  moveM: 0.95, reloadM: 1.0,  pierceB: 0, pro: "+26% Range, +12% Dmg, -22% Spread", con: "-5% Move & -12% Close Lock Speed" },
+      therm_optic: { id: "therm_optic", type: "optic",  name: "THERMAL OPTIC",    cost: 290, dmgM: 1.16, rpmM: 1.0,  rangeM: 1.20, spreadM: 0.84, lockM: 1.22, noiseM: 1.0,  moveM: 0.94, reloadM: 1.05, pierceB: 0, pro: "+22% Lock Speed & +16% Dmg", con: "-6% Move & +5% Reload Time" },
+
+      none_muzzle: { id: "none_muzzle", type: "muzzle", name: "STANDARD BARREL",  cost: 0,   dmgM: 1.0,  rpmM: 1.0,  rangeM: 1.0,  spreadM: 1.0,  lockM: 1.0,  noiseM: 1.0,  moveM: 1.0,  reloadM: 1.0,  pierceB: 0, pro: "+Factory barrel harmonics", con: "-Standard muzzle flash & report" },
+      supp_muzzle: { id: "supp_muzzle", type: "muzzle", name: "SUPPRESSOR",       cost: 180, dmgM: 0.93, rpmM: 1.0,  rangeM: 1.08, spreadM: 0.86, lockM: 1.0,  noiseM: 0.70, moveM: 0.97, reloadM: 1.0,  pierceB: 0, pro: "-30% Enemy Aggro Radius & -14% Spread", con: "-7% Damage & -3% Move Speed" },
+      comp_muzzle: { id: "comp_muzzle", type: "muzzle", name: "COMPENSATOR",      cost: 210, dmgM: 1.0,  rpmM: 1.14, rangeM: 0.95, spreadM: 0.78, lockM: 1.05, noiseM: 1.22, moveM: 0.98, reloadM: 1.0,  pierceB: 0, pro: "+14% Fire Rate & -22% Recoil Spread", con: "+22% Aggro Noise & -5% Range" },
+      hvy_muzzle:  { id: "hvy_muzzle",  type: "muzzle", name: "HEAVY BARREL",     cost: 260, dmgM: 1.16, rpmM: 0.90, rangeM: 1.12, spreadM: 0.88, lockM: 0.95, noiseM: 1.10, moveM: 0.95, reloadM: 1.0,  pierceB: 1, pro: "+16% Damage & +1 Armor Pierce", con: "-10% Fire Rate & -5% Move Speed" },
+
+      none_grip:   { id: "none_grip",   type: "grip",   name: "STOCK HANDGUARD",  cost: 0,   dmgM: 1.0,  rpmM: 1.0,  rangeM: 1.0,  spreadM: 1.0,  lockM: 1.0,  noiseM: 1.0,  moveM: 1.0,  reloadM: 1.0,  magM: 1.0, pierceB: 0, pro: "+Balanced ergonomic weight", con: "-No recoil or mag bonus" },
+      ang_grip:    { id: "ang_grip",    type: "grip",   name: "ANGLED FOREGRIP",  cost: 160, dmgM: 1.0,  rpmM: 1.0,  rangeM: 1.0,  spreadM: 1.10, lockM: 1.20, noiseM: 1.0,  moveM: 1.06, reloadM: 0.82, magM: 1.0, pierceB: 0, pro: "+18% Reload, +20% Lock & +6% Move", con: "+10% Sustained Spread" },
+      drum_grip:   { id: "drum_grip",   type: "grip",   name: "EXTENDED DRUM",    cost: 250, dmgM: 1.0,  rpmM: 1.0,  rangeM: 1.0,  spreadM: 1.04, lockM: 0.92, noiseM: 1.0,  moveM: 0.94, reloadM: 1.16, magM: 1.50, pierceB: 0, pro: "+50% Magazine Capacity", con: "-6% Move & +16% Reload Time" },
+      laser_grip:  { id: "laser_grip",  type: "grip",   name: "TAC PEQ-15 LASER", cost: 220, dmgM: 1.03, rpmM: 1.0,  rangeM: 1.05, spreadM: 0.75, lockM: 1.18, noiseM: 1.18, moveM: 1.0,  reloadM: 0.96, magM: 1.0, pierceB: 0, pro: "-25% Hip Spread & +18% Lock Speed", con: "+18% Enemy Detection Radius" }
     };
 
-    const GADGETS = {
-      frag:  { id: "frag",  name: "M67 FRAG GRENADE", cost: 0,   cd: 7.5, moveM: 1.0,  pro: "+High explosive crater blast", con: "-2.2s fuse delay" },
-      flash: { id: "flash", name: "M84 FLASHBANG",    cost: 180, cd: 6.5, moveM: 1.02, pro: "+Stuns hostiles & interrupts bosses", con: "-Minimal direct blast damage" },
-      a10:   { id: "a10",   name: "A-10 ROCKET STRAFE", cost: 360, cd: 13.0, moveM: 0.97, pro: "+3-salvo linear carpet bombardment", con: "-13s tactical cooldown" }
+    const GADGET_DEFS = {
+      frag:  { id: "frag",  name: "M67 FRAG GRENADE", cost: 0,   cd: 10.5, moveM: 0.98, reloadM: 1.0,  noiseM: 1.0,  pro: "+Bounces off cover & blasts craters", con: "-2% Move Speed pouch weight" },
+      flash: { id: "flash", name: "M84 FLASHBANG",    cost: 180, cd: 8.5,  moveM: 1.0,  reloadM: 0.96, noiseM: 1.0,  pro: "+3.5s Stun & interrupts boss attacks", con: "-0 lethal explosive damage" },
+      a10:   { id: "a10",   name: "A-10 ROCKET STRAFE",cost: 360, cd: 20.0, moveM: 0.97, reloadM: 1.06, noiseM: 1.15, pro: "+5-salvo close-air-support bombardment", con: "+15% Aggro & +6% Reload (radio pack)" }
+    };
+
+    const COSMETIC_CATALOG = {
+      camo: [
+        { id: "navy",   name: "TACTICAL NAVY",   suit: "#2b4c7e", vest: "#1e293b", pauldron: "#3b82f6", trophy: null },
+        { id: "olive",  name: "RANGER OLIVE",    suit: "#3f6212", vest: "#1a2e05", pauldron: "#65a30d", trophy: null },
+        { id: "desert", name: "SANDSTORM TAN",   suit: "#92400e", vest: "#451a03", pauldron: "#d97706", trophy: null },
+        { id: "hydra_camo", name: "HYDRA HAZARD CAMO [BOSS]", suit: "#115e59", vest: "#134e4a", pauldron: "#2dd4bf", trophy: "hydra_camo" }
+      ],
+      headgear: [
+        { id: "helmet", name: "OPS-CORE HELMET", helmet: "#2563eb", trim: "#1d4ed8", trophy: null },
+        { id: "beret",  name: "RECON BERET",     helmet: "#991b1b", trim: "#f4b41b", trophy: null },
+        { id: "valkyrie_helm", name: "VALKYRIE CRYO HELM [BOSS]", helmet: "#38bdf8", trim: "#e0f2fe", trophy: "valkyrie_helm" },
+        { id: "omega_crown",   name: "OMEGA DREADNOUGHT CROWN [BOSS]", helmet: "#4c1d95", trim: "#f4b41b", trophy: "omega_crown" }
+      ],
+      visor: [
+        { id: "cyan",   name: "TACTICAL CYAN",   color: "#38bdf8", trophy: null },
+        { id: "amber",  name: "BALLISTIC AMBER", color: "#f59e0b", trophy: null },
+        { id: "viper_visor", name: "VIPER-X FLIGHT VISOR [BOSS]", color: "#f43f5e", trophy: "viper_visor" }
+      ],
+      scarf: [
+        { id: "gold",   name: "GOLD TRIM",       color: "#f4b41b", trophy: null },
+        { id: "crimson",name: "CRIMSON SCARF",   color: "#ef4444", trophy: null },
+        { id: "warden_plate", name: "WARDEN SIEGE PLATE [BOSS]", color: "#94a3b8", trophy: "warden_plate" }
+      ]
     };
 
     // =========================================================================
-    // 3. 4-VOICE WEB AUDIO CHIPTUNE & WEAPON SYNTHESIZER
+    // 3. 4-VOICE WEB AUDIO CHIPTUNE SEQUENCER + 5 PER-BOSS THEMES
     // =========================================================================
+    const BOSS_MUSIC_THEMES = {
+      warden:   { bass: [73.4, 73.4, 87.3, 98.0, 73.4, 110.0, 98.0, 87.3], lead: [293.7, 349.2, 392.0, 440.0, 392.0, 349.2, 329.6, 293.7] },
+      viper:    { bass: [98.0, 116.5, 130.8, 146.8, 98.0, 146.8, 130.8, 116.5], lead: [392.0, 466.2, 523.3, 587.3, 659.3, 587.3, 523.3, 466.2] },
+      hydra:    { bass: [87.3, 92.5, 110.0, 130.8, 87.3, 138.6, 130.8, 92.5], lead: [349.2, 370.0, 440.0, 523.3, 554.4, 523.3, 440.0, 370.0] },
+      valkyrie: { bass: [110.0, 130.8, 164.8, 196.0, 110.0, 196.0, 164.8, 130.8], lead: [440.0, 523.3, 659.3, 784.0, 880.0, 784.0, 659.3, 523.3] },
+      omega:    { bass: [65.4, 65.4, 77.8, 87.3, 98.0, 87.3, 77.8, 65.4], lead: [261.6, 311.1, 349.2, 392.0, 466.2, 392.0, 349.2, 311.1] }
+    };
+
     const RetroAudio = {
       ctx: null,
       step: 0,
@@ -462,25 +556,32 @@
           osc.stop(now + dur);
         } catch (e) {}
       },
-      shoot(wpnId, muzzleId) {
+      shoot(wpnId, muzzleId, lowAmmo) {
+        if (lowAmmo) this.tone(980, 0.03, "square", 0.04);
         if (muzzleId === "supp_muzzle") {
-          this.tone(420, 0.06, "triangle", 0.07, 130);
+          this.tone(430, 0.055, "triangle", 0.07, 135);
           return;
         }
+        const pitchMod = muzzleId === "hvy_muzzle" ? 0.84 : (muzzleId === "comp_muzzle" ? 1.12 : 1.0);
         if (wpnId === "m870") {
-          this.tone(175, 0.16, "sawtooth", 0.14, 48);
-          setTimeout(() => this.tone(520, 0.05, "square", 0.05, 290), 140);
+          this.tone(175 * pitchMod, 0.16, "sawtooth", 0.14, 46);
+          setTimeout(() => this.tone(540, 0.05, "square", 0.05, 290), 145);
         } else if (wpnId === "mk14") {
-          this.tone(310, 0.13, "sawtooth", 0.13, 62);
+          this.tone(320 * pitchMod, 0.13, "sawtooth", 0.13, 60);
         } else if (wpnId === "m249") {
-          this.tone(240, 0.07, "square", 0.10, 82);
+          this.tone(245 * pitchMod, 0.07, "square", 0.10, 82);
+          this.tone(680, 0.03, "triangle", 0.03);
+        } else if (wpnId === "m72") {
+          this.tone(150, 0.28, "sawtooth", 0.16, 42);
+        } else if (wpnId === "mp5") {
+          this.tone(340 * pitchMod, 0.06, "square", 0.08, 110);
         } else {
-          this.tone(270, 0.08, "square", 0.09, 75);
+          this.tone(275 * pitchMod, 0.08, "square", 0.09, 76);
         }
       },
       explosion() {
-        this.tone(120, 0.36, "sawtooth", 0.18, 26);
-        this.tone(75, 0.42, "triangle", 0.16, 22);
+        this.tone(118, 0.36, "sawtooth", 0.18, 25);
+        this.tone(72, 0.42, "triangle", 0.16, 22);
       },
       ping() {
         this.tone(880, 0.07, "square", 0.08);
@@ -491,21 +592,40 @@
         setTimeout(() => this.tone(659, 0.09, "triangle", 0.09), 90);
         setTimeout(() => this.tone(784, 0.16, "triangle", 0.10), 180);
       },
-      updateMusic(dt, inGame, bossActive, bossEnraged) {
+      updateMusic(dt, inGame, bossObj) {
         if (!profile.bgm || !this.ctx || !inGame) return;
-        const stepDur = bossEnraged ? 0.115 : (bossActive ? 0.135 : 0.165);
+        const bossActive = !!bossObj;
+        const bossEnraged = bossObj && bossObj.phase >= 2;
+        const stepDur = bossEnraged ? 0.11 : (bossActive ? 0.132 : 0.162);
         this.timer += dt;
         if (this.timer < stepDur) return;
         this.timer -= stepDur;
+
         const s = this.step++ % 16;
-        const bassScale = bossActive ? [82.4, 82.4, 98.0, 110.0, 82.4, 123.5, 110.0, 98.0] : [110.0, 110.0, 130.8, 146.8, 110.0, 164.8, 146.8, 130.8];
-        const bFreq = bassScale[s % 8];
-        this.tone(bFreq, stepDur * 0.85, "triangle", 0.045);
-        if (s % 4 === 0) this.tone(65, 0.07, "sine", 0.07, 28);
-        if (s % 4 === 2) this.tone(240, 0.05, "square", 0.025, 90);
+        const theme = bossActive ? (BOSS_MUSIC_THEMES[bossObj.bossId] || BOSS_MUSIC_THEMES.warden) : null;
+        const bassArr = theme ? theme.bass : [110.0, 110.0, 130.8, 146.8, 110.0, 164.8, 146.8, 130.8];
+
+        // Voice 1: Driving Bassline
+        this.tone(bassArr[s % 8], stepDur * 0.85, "triangle", 0.048);
+
+        // Voice 2: Percussion (Kick / Snare / Hi-Hat)
+        if (s % 4 === 0) this.tone(64, 0.07, "sine", 0.075, 28);
+        else if (s % 4 === 2) this.tone(240, 0.05, "square", 0.028, 85);
+        else this.tone(920, 0.02, "square", 0.015);
+
+        // Voice 3: Arpeggiator
+        if (s % 2 === 1) {
+          const arpFreq = bassArr[(s + 2) % 8] * 2;
+          this.tone(arpFreq, stepDur * 0.6, "triangle", 0.024);
+        }
+
+        // Voice 4: Boss Lead & Twin-Lead Overdrive (<50% HP)
         if (bossActive && s % 2 === 0) {
-          const lead = [329.6, 392.0, 440.0, 493.9, 523.3, 493.9, 440.0, 392.0][(s >> 1) % 8];
-          this.tone(lead * (bossEnraged ? 1.25 : 1.0), stepDur * 0.75, "square", 0.032);
+          const leadFreq = theme.lead[(s >> 1) % 8];
+          this.tone(leadFreq, stepDur * 0.78, "square", 0.034);
+          if (bossEnraged) {
+            this.tone(leadFreq * 1.5, stepDur * 0.72, "sawtooth", 0.022);
+          }
         }
       }
     };
@@ -516,6 +636,7 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const WORLD_SIZE = 1400;
+
     const floorCanvas = document.createElement("canvas");
     floorCanvas.width = WORLD_SIZE; floorCanvas.height = WORLD_SIZE;
     const floorCtx = floorCanvas.getContext("2d");
@@ -533,11 +654,25 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
+    function compactArray(arr, keepFn) {
+      let write = 0;
+      for (let read = 0; read < arr.length; read++) {
+        if (keepFn(arr[read])) {
+          if (write !== read) arr[write] = arr[read];
+          write++;
+        }
+      }
+      arr.length = write;
+    }
+
     const state = {
-      mode: "title", // title, playing, paused, gameover, victory
+      mode: "title",
       sectorIdx: 0,
       wave: 1,
       maxWaves: 5,
+      waveTotalSpawned: 0,
+      surgeTriggered: false,
+      bossSpawnedThisLevel: false,
       waveClearTimer: 0,
       salvageEarned: 0,
       camX: WORLD_SIZE / 2,
@@ -552,22 +687,29 @@
       covers: [],
       barrels: [],
       craters: [],
+      acidPools: [],
+      bossTelegraphs: [],
+      trophyDrops: [],
       grenades: [],
       airstrikes: [],
+      casings: [],
       particles: [],
       shockwaves: [],
       pings: [],
       activeSlot: "primary",
-      ammo: { primary: 30, secondary: 15 },
+      ammo: { primary: 30, secondary: 28 },
       reloadTimer: 0,
       fireCooldown: 0,
+      sustainedShots: 0,
+      lockTarget: null,
+      lockProgress: 0,
       dashCooldown: 0,
       dashTimer: 0,
       gadgetCooldown: 0
     };
 
     // =========================================================================
-    // 5. ONLINE 2-PLAYER ROOM-CODE CO-OP (FIREBASE REST SYNC + OFFLINE FALLBACK)
+    // 5. ONLINE 2-PLAYER ROOM-CODE CO-OP (CoopNet)
     // =========================================================================
     const CoopNet = {
       active: false,
@@ -576,7 +718,6 @@
       partnerConnected: false,
       syncTimer: 0,
       lastPartnerSeen: 0,
-      // Optional Firebase RTDB base URL (replace with your project URL if desired)
       dbUrl: "",
       localChannel: null,
 
@@ -650,7 +791,6 @@
           state.ally.maxHp = msg.maxHp;
           state.ally.downed = !!msg.downed;
           state.ally.bleedTimer = msg.bleedTimer || 0;
-          state.ally.wpn = msg.wpn || "m4a1";
         } else if (msg.type === "ping") {
           spawnPing(msg.kind, msg.x, msg.y, this.isHost ? "OP-2" : "OP-1", true);
         } else if (msg.type === "revive" && state.player && state.player.downed) {
@@ -671,8 +811,7 @@
             x: Math.round(p.x), y: Math.round(p.y),
             angle: Number(p.angle.toFixed(2)),
             hp: Math.round(p.hp), maxHp: p.maxHp,
-            downed: p.downed, bleedTimer: Number(p.bleedTimer.toFixed(1)),
-            wpn: getActiveWeapon().id
+            downed: p.downed, bleedTimer: Number(p.bleedTimer.toFixed(1))
           });
         }
         if (this.partnerConnected && performance.now() - this.lastPartnerSeen > 12000) {
@@ -683,62 +822,128 @@
     };
 
     // =========================================================================
-    // 6. COMPUTED STATS & BALANCED PRO/CON MODIFIERS (78% MOBILITY FLOOR)
+    // 6. COMPUTED STATS, MEASURED TIER CURVES & PRO/CON TRADE-OFFS
     // =========================================================================
     function getActiveWeapon() {
       const id = state.activeSlot === "primary" ? profile.equippedPrimary : profile.equippedSecondary;
-      return WEAPONS[id] || WEAPONS.m4a1;
+      return WEAPON_DEFS[id] || WEAPON_DEFS.m4a1;
     }
 
-    function getComputedStats() {
-      const wpn = getActiveWeapon();
-      const opt = ATTACHMENTS[profile.equippedOptic] || ATTACHMENTS.none_optic;
-      const muz = ATTACHMENTS[profile.equippedMuzzle] || ATTACHMENTS.none_muzzle;
-      const grp = ATTACHMENTS[profile.equippedGrip] || ATTACHMENTS.none_grip;
-      const gdg = GADGETS[profile.equippedGadget] || GADGETS.frag;
+    function getComputedWeaponStats(wpnOverride = null) {
+      const wpn = wpnOverride || getActiveWeapon();
+      const lvl = profile.weaponLevels[wpn.id] || 1;
+      const opt = ATTACHMENT_DEFS[profile.equippedOptic] || ATTACHMENT_DEFS.none_optic;
+      const muz = ATTACHMENT_DEFS[profile.equippedMuzzle] || ATTACHMENT_DEFS.none_muzzle;
+      const grp = ATTACHMENT_DEFS[profile.equippedGrip] || ATTACHMENT_DEFS.none_grip;
+      const gdg = GADGET_DEFS[profile.equippedGadget] || GADGET_DEFS.frag;
 
       const kevlar = profile.gearTiers.kevlar || 1;
       const boots = profile.gearTiers.boots || 1;
       const rig = profile.gearTiers.rig || 1;
 
-      const maxHp = 100 + (kevlar - 1) * 18;
-      const dr = Math.min(0.32, (kevlar - 1) * 0.055);
-      const rawMove = (1 + (boots - 1) * 0.06 - (kevlar - 1) * 0.01) * opt.moveM * muz.moveM * grp.moveM * gdg.moveM * (wpn.id === "m9" ? 1.06 : 1.0);
-      const moveSpeed = 215 * Math.max(0.78, rawMove);
-      const magCap = Math.max(1, Math.round(wpn.mag * (grp.magM || 1.0)));
-      const reloadTime = wpn.reload * opt.reloadM * grp.reloadM * (1 - (rig - 1) * 0.04);
-      const damage = wpn.dmg * opt.dmgM * muz.dmgM;
-      const spread = wpn.spread * opt.spreadM * muz.spreadM * grp.spreadM;
-      const dashDist = 138 * (1 - (rig - 1) * 0.015);
+      // Measured +12% dmg / +8% fire-rate & reload per weapon tier
+      const tierDmgM = 1 + (lvl - 1) * 0.12;
+      const tierRpmM = 1 + (lvl - 1) * 0.08;
 
-      return { wpn, opt, muz, grp, gdg, maxHp, dr, moveSpeed, magCap, reloadTime, damage, spread, dashDist };
+      const damage = wpn.dmg * tierDmgM * opt.dmgM * muz.dmgM;
+      const rpm = wpn.rpm * tierRpmM * opt.rpmM * muz.rpmM * grp.rpmM;
+      const range = wpn.range * opt.rangeM * muz.rangeM;
+      const spread = wpn.spread * opt.spreadM * muz.spreadM * grp.spreadM * (1 + (boots - 1) * 0.025);
+      const lockSpeed = 5.2 * opt.lockM * muz.lockM * grp.lockM;
+      const aggroRadius = 420 * muz.noiseM * grp.noiseM * gdg.noiseM;
+      const magCap = Math.max(1, Math.round(wpn.mag * (grp.magM || 1.0)));
+      const reloadTime = (wpn.reload / tierRpmM) * opt.reloadM * grp.reloadM * gdg.reloadM * (1 - (rig - 1) * 0.04);
+      const pierce = wpn.pierce + (muz.pierceB || 0);
+
+      const maxHp = 100 + (kevlar - 1) * 15;
+      const dr = Math.min(0.24, (kevlar - 1) * 0.04);
+      const rawMove = (1 + (boots - 1) * 0.055 - (kevlar - 1) * 0.01) * opt.moveM * muz.moveM * grp.moveM * gdg.moveM * (wpn.id === "mp5" ? 1.06 : 1.0);
+      const moveSpeed = 216 * Math.max(0.78, rawMove); // 78% minimum mobility floor
+      const dashDist = 142 * (1 - (rig - 1) * 0.015);
+      const dashCd = 2.4 / (1 + (boots - 1) * 0.06);
+      const scrapMult = 1 + (rig - 1) * 0.12;
+
+      return {
+        wpn, lvl, opt, muz, grp, gdg,
+        damage, rpm, range, spread, lockSpeed, aggroRadius, magCap, reloadTime, pierce,
+        maxHp, dr, moveSpeed, dashDist, dashCd, scrapMult
+      };
     }
 
     // =========================================================================
-    // 7. 32-BIT PIXEL TERRAIN, JAGGED CRATERS & ARTICULATED HUMANOID SPRITES
+    // 7. 32-BIT THEMATIC ARENAS, STEPPED CRATERS & ARTICULATED HUMANOIDS
     // =========================================================================
     function bakeSectorFloor(sector) {
+      const ramp = PALETTE_32[sector.theme] || PALETTE_32.desert;
       floorCtx.imageSmoothingEnabled = false;
-      floorCtx.fillStyle = sector.floorBase;
+      floorCtx.fillStyle = ramp[1];
       floorCtx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
       const tile = 40;
       for (let y = 0; y < WORLD_SIZE; y += tile) {
         for (let x = 0; x < WORLD_SIZE; x += tile) {
-          if (((x / tile) + (y / tile)) % 2 === 0) {
-            floorCtx.fillStyle = sector.floorAlt;
-            floorCtx.fillRect(x, y, tile, tile);
+          const checker = (((x / tile) + (y / tile)) % 2 === 0);
+          floorCtx.fillStyle = checker ? ramp[0] : ramp[1];
+          floorCtx.fillRect(x, y, tile, tile);
+
+          const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+
+          if (sector.theme === "desert") {
+            // Wind-rippled sand lines & desert stones
+            if (h % 3 === 0) {
+              floorCtx.fillStyle = ramp[2];
+              floorCtx.fillRect(x + 4, y + 14, 24, 2);
+              floorCtx.fillRect(x + 10, y + 26, 20, 2);
+            }
+          } else if (sector.theme === "jungle") {
+            // Fern fronds & mud puddles
+            if (h % 4 === 0) {
+              floorCtx.fillStyle = "#1d4ed8";
+              floorCtx.globalAlpha = 0.28;
+              floorCtx.fillRect(x + 6, y + 8, 22, 16);
+              floorCtx.globalAlpha = 1;
+            }
+            if (h % 3 === 1) {
+              floorCtx.fillStyle = "#65a30d";
+              floorCtx.fillRect(x + 12, y + 10, 4, 14);
+              floorCtx.fillRect(x + 8, y + 14, 12, 4);
+            }
+          } else if (sector.theme === "city") {
+            // Aggregate asphalt & dashed yellow traffic lines
+            if (Math.abs(y - WORLD_SIZE / 2) < 42 && (x / tile) % 2 === 0) {
+              floorCtx.fillStyle = "#f4b41b";
+              floorCtx.fillRect(x + 6, y + 18, 26, 4);
+            }
+            if (h % 5 === 0) {
+              floorCtx.fillStyle = ramp[3];
+              floorCtx.fillRect(x + 14, y + 14, 10, 10);
+            }
+          } else if (sector.theme === "arctic") {
+            // Translucent cyan glacial ice sheets & catwalk grates
+            if (h % 4 === 0) {
+              floorCtx.fillStyle = "#38bdf8";
+              floorCtx.globalAlpha = 0.32;
+              floorCtx.fillRect(x + 4, y + 4, 32, 32);
+              floorCtx.globalAlpha = 1;
+            }
+            if (Math.abs(x - WORLD_SIZE / 2) < 42) {
+              floorCtx.fillStyle = "#334155";
+              floorCtx.fillRect(x + 4, y, 32, tile);
+            }
+          } else if (sector.theme === "citadel") {
+            // Checkered marble lobby & exposed rebar subfloor holes
+            if (h % 6 === 0) {
+              floorCtx.fillStyle = "#111827";
+              floorCtx.fillRect(x + 6, y + 6, 26, 26);
+              floorCtx.fillStyle = "#78350f";
+              floorCtx.fillRect(x + 10, y + 6, 2, 26);
+              floorCtx.fillRect(x + 22, y + 6, 2, 26);
+            }
           }
-          floorCtx.strokeStyle = sector.grid;
+
+          floorCtx.strokeStyle = ramp[2];
           floorCtx.lineWidth = 1;
           floorCtx.strokeRect(x + 0.5, y + 0.5, tile - 1, tile - 1);
-
-          // Subtle 32-bit surface pixel speckles
-          const h = ((x * 73856093) ^ (y * 19349663)) >>> 0;
-          if (h % 5 === 0) {
-            floorCtx.fillStyle = "rgba(0,0,0,0.14)";
-            floorCtx.fillRect(x + (h % 28) + 4, y + ((h >> 4) % 28) + 4, 4, 4);
-          }
         }
       }
 
@@ -747,10 +952,10 @@
       floorCtx.lineWidth = 6;
       floorCtx.strokeRect(14, 14, WORLD_SIZE - 28, WORLD_SIZE - 28);
 
-      // Directional ambient vignette
-      const grad = floorCtx.createRadialGradient(WORLD_SIZE / 2, WORLD_SIZE / 2, 240, WORLD_SIZE / 2, WORLD_SIZE / 2, WORLD_SIZE * 0.72);
-      grad.addColorStop(0, "rgba(255,255,255,0.03)");
-      grad.addColorStop(1, "rgba(0,0,0,0.34)");
+      // Ambient directional lighting & vignette
+      const grad = floorCtx.createRadialGradient(WORLD_SIZE / 2, WORLD_SIZE / 2, 220, WORLD_SIZE / 2, WORLD_SIZE / 2, WORLD_SIZE * 0.72);
+      grad.addColorStop(0, "rgba(255,255,255,0.04)");
+      grad.addColorStop(1, "rgba(0,0,0,0.36)");
       floorCtx.fillStyle = grad;
       floorCtx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
@@ -770,7 +975,6 @@
     }
 
     function stampPixelCraterDecal(x, y, radius) {
-      // Jagged outer soot halo & radial shrapnel rays
       drawSteppedPixelDisc(decalCtx, x, y, radius + 12, "rgba(18, 16, 15, 0.55)", 4);
       for (let i = 0; i < 10; i++) {
         const ang = (i / 10) * Math.PI * 2 + ((x + y) % 7) * 0.2;
@@ -780,21 +984,37 @@
           decalCtx.fillRect(Math.round(x + Math.cos(ang) * d), Math.round(y + Math.sin(ang) * d), 4, 4);
         }
       }
-      // Raised earthen rim & deep abyss center
       drawSteppedPixelDisc(decalCtx, x, y, radius + 4, "#3b322b", 4);
-      drawSteppedPixelDisc(decalCtx, x, y, radius - 3, "#121014", 4);
-      // Cooling ember fissures
-      decalCtx.fillStyle = "#d95326";
+      drawSteppedPixelDisc(decalCtx, x, y, radius - 3, "#09080c", 4);
+      decalCtx.fillStyle = "#ea580c";
       decalCtx.fillRect(Math.round(x - 6), Math.round(y - 2), 4, 4);
       decalCtx.fillRect(Math.round(x + 4), Math.round(y + 4), 4, 4);
     }
 
-    function drawHumanoidOperative(c, ent, palette) {
+    function getPlayerPalette() {
+      const camo = COSMETIC_CATALOG.camo.find(c => c.id === profile.cosmetics.camo) || COSMETIC_CATALOG.camo[0];
+      const head = COSMETIC_CATALOG.headgear.find(h => h.id === profile.cosmetics.headgear) || COSMETIC_CATALOG.headgear[0];
+      const vis = COSMETIC_CATALOG.visor.find(v => v.id === profile.cosmetics.visor) || COSMETIC_CATALOG.visor[0];
+      const scf = COSMETIC_CATALOG.scarf.find(s => s.id === profile.cosmetics.scarf) || COSMETIC_CATALOG.scarf[0];
+      return {
+        suit: camo.suit,
+        vest: camo.vest,
+        pauldron: camo.pauldron,
+        pack: "#1e293b",
+        helmet: head.helmet,
+        helmetTrim: head.trim,
+        visor: vis.color,
+        scarf: scf.color,
+        laser: profile.equippedGrip === "laser_grip" ? "rgba(239,68,68,0.65)" : "rgba(56,189,248,0.28)"
+      };
+    }
+
+    function drawHumanoidOperative(c, ent, palette, optId = "none_optic", muzId = "none_muzzle", gripId = "none_grip") {
       c.save();
       c.translate(ent.x, ent.y);
 
-      // Ground drop shadow
-      c.fillStyle = "rgba(0,0,0,0.38)";
+      // Multi-ring ambient occlusion shadow
+      c.fillStyle = "rgba(0,0,0,0.40)";
       c.fillRect(-13, -9, 26, 20);
 
       if (ent.downed) {
@@ -811,50 +1031,104 @@
 
       // 1. Animated striding combat boots
       const stride = Math.sin(ent.walkPhase || 0) * 6;
-      c.fillStyle = "#1b2026";
+      c.fillStyle = "#181c22";
       c.fillRect(-4 + stride, -9, 9, 5);
       c.fillRect(-4 - stride, 4, 9, 5);
 
-      // 2. Rear tactical hydration/ammo pack
+      // 2. Rear tactical pack / Medic cross pack
       c.fillStyle = palette.pack;
       c.fillRect(-13, -7, 6, 14);
+      if (ent.kind === "medic") {
+        c.fillStyle = "#ffffff";
+        c.fillRect(-12, -5, 4, 10);
+        c.fillStyle = "#ef4444";
+        c.fillRect(-11, -4, 2, 8);
+        c.fillRect(-12, -1, 4, 2);
+      }
 
-      // 3. Contoured shoulders & tapered torso vest
+      // 3. Contoured shoulders & tapered MOLLE plate carrier
       c.fillStyle = palette.suit;
       c.fillRect(-7, -12, 13, 24);
       c.fillStyle = palette.vest;
       c.fillRect(-5, -9, 11, 18);
+      // MOLLE pouches
+      c.fillStyle = "rgba(255,255,255,0.14)";
+      c.fillRect(1, -7, 3, 4);
+      c.fillRect(1, 3, 3, 4);
 
-      // Shoulder pauldrons
+      // Scarf / Collar trim
+      if (palette.scarf) {
+        c.fillStyle = palette.scarf;
+        c.fillRect(-7, -6, 3, 12);
+      }
+
+      // Contoured shoulder pauldrons
       c.fillStyle = palette.pauldron;
       c.fillRect(-6, -13, 9, 5);
       c.fillRect(-6, 8, 9, 5);
 
-      // 4. Off-center right-handed weapon stance & diagonal support arm
-      const recoilKick = ent.recoil || 0;
-      // Left support forearm reaching across chest
-      c.fillStyle = palette.suit;
-      c.fillRect(2, -5, 9, 4);
-      // Right firing arm tucked onto pistol grip
-      c.fillRect(-1, 6, 9, 4);
+      // Heavy riot shield on left arm
+      if (ent.kind === "heavy") {
+        c.fillStyle = "#64748b";
+        c.fillRect(6, -15, 5, 16);
+        c.fillStyle = "#38bdf8";
+        c.fillRect(7, -11, 2, 8);
+      }
 
-      // Rifle receiver + barrel on right side (+6.5px lateral offset)
-      c.fillStyle = "#181c20";
-      c.fillRect(1 - recoilKick, 5, 20, 4);
-      c.fillStyle = "#4b5563";
-      c.fillRect(6 - recoilKick, 6, 16, 2);
+      // 4. Off-center right-handed weapon stance (+6.5px lateral offset) & diagonal support forearm
+      const kick = ent.recoil || 0;
+      c.fillStyle = palette.suit;
+      c.fillRect(2, -5, 9, 4); // diagonal left forearm
+      c.fillRect(-1, 6, 9, 4); // right firing arm
+
+      // Firearm receiver + barrel
+      c.fillStyle = "#111827";
+      c.fillRect(1 - kick, 5, 20, 4);
+      c.fillStyle = "#64748b";
+      c.fillRect(7 - kick, 6, 15, 2);
+
+      // Visible attachments
+      if (optId !== "none_optic") {
+        c.fillStyle = optId === "therm_optic" ? "#22c55e" : "#f59e0b";
+        c.fillRect(5 - kick, 5, 5, 4);
+      }
+      if (muzId === "supp_muzzle") {
+        c.fillStyle = "#334155";
+        c.fillRect(21 - kick, 5, 6, 4);
+      } else if (muzId === "hvy_muzzle" || muzId === "comp_muzzle") {
+        c.fillStyle = "#94a3b8";
+        c.fillRect(21 - kick, 5, 4, 4);
+      }
+      if (gripId === "drum_grip") {
+        c.fillStyle = "#1e293b";
+        c.fillRect(9 - kick, 8, 5, 5);
+      }
 
       // Tactical laser sight line
       if (palette.laser) {
         c.fillStyle = palette.laser;
-        c.fillRect(22 - recoilKick, 6, 28, 1);
+        c.fillRect(22 - kick, 6, 34, 1);
       }
 
-      // 5. Distinct circular/stepped helmet & directional visor
+      // Muzzle flash bloom
+      if (kick > 2.2) {
+        c.fillStyle = "rgba(253, 224, 71, 0.85)";
+        c.fillRect(23 - kick, 3, 8, 8);
+        c.fillStyle = "#ffffff";
+        c.fillRect(24 - kick, 5, 5, 4);
+      }
+
+      // 5. Distinct circular helmet & specular visor
       c.fillStyle = palette.helmet;
       c.fillRect(-5, -6, 11, 12);
+      if (palette.helmetTrim) {
+        c.fillStyle = palette.helmetTrim;
+        c.fillRect(-4, -6, 2, 12);
+      }
       c.fillStyle = palette.visor;
       c.fillRect(3, -4, 4, 8);
+      c.fillStyle = "#ffffff";
+      c.fillRect(4, -3, 2, 3);
 
       c.restore();
     }
@@ -862,40 +1136,84 @@
     function drawBossSprite(c, b) {
       c.save();
       c.translate(b.x, b.y);
-      c.fillStyle = "rgba(0,0,0,0.45)";
-      c.fillRect(-24, -20, 48, 42);
+      c.fillStyle = "rgba(0,0,0,0.48)";
+      c.fillRect(-26, -22, 52, 46);
       c.rotate(b.angle);
 
       const stride = Math.sin(b.walkPhase || 0) * 7;
-      c.fillStyle = "#14181f";
-      c.fillRect(-8 + stride, -18, 14, 8);
-      c.fillRect(-8 - stride, 10, 14, 8);
 
-      // Heavy armored chassis
-      c.fillStyle = b.enraged ? "#7f1d1d" : "#2b3545";
-      c.fillRect(-16, -22, 30, 44);
-      c.fillStyle = "#475569";
-      c.fillRect(-12, -16, 24, 32);
+      if (b.bossId === "viper") {
+        // Viper-X Gunship fuselage + rocket pods + spinning rotor blur
+        c.fillStyle = "#1e293b";
+        c.fillRect(-24, -12, 46, 24);
+        c.fillStyle = "#334155";
+        c.fillRect(-10, -24, 16, 48); // stub wings
+        c.fillStyle = "#ef4444";
+        c.fillRect(2, -23, 10, 5);
+        c.fillRect(2, 18, 10, 5);
+        c.fillStyle = "#38bdf8";
+        c.fillRect(10, -7, 10, 14);
+        // Translucent rotor blur disc
+        c.fillStyle = "rgba(148, 163, 184, 0.22)";
+        c.beginPath();
+        c.arc(0, 0, 38, 0, Math.PI * 2);
+        c.fill();
+        const rAng = state.time * 24;
+        c.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(Math.cos(rAng) * -36, Math.sin(rAng) * -36);
+        c.lineTo(Math.cos(rAng) * 36, Math.sin(rAng) * 36);
+        c.stroke();
+      } else if (b.bossId === "hydra") {
+        // Venom Hydra caterpillar treads & twin flame/acid turrets
+        c.fillStyle = "#14532d";
+        c.fillRect(-22, -24, 44, 8);
+        c.fillRect(-22, 16, 44, 8);
+        c.fillStyle = "#166534";
+        c.fillRect(-18, -16, 36, 32);
+        c.fillStyle = "#ea580c";
+        c.fillRect(8, -13, 24, 6);
+        c.fillStyle = "#22c55e";
+        c.fillRect(8, 7, 24, 6);
+      } else {
+        // Iron Warden / Frost Valkyrie / Omega Overlord Heavy Exo-Mechs
+        c.fillStyle = "#14181f";
+        c.fillRect(-8 + stride, -19, 14, 8);
+        c.fillRect(-8 - stride, 11, 14, 8);
 
-      // Twin arm-mounted autocannons
-      c.fillStyle = "#0f172a";
-      c.fillRect(4, -24, 28, 7);
-      c.fillRect(4, 17, 28, 7);
-      c.fillStyle = "#f4b41b";
-      c.fillRect(28, -22, 5, 3);
-      c.fillRect(28, 19, 5, 3);
+        const bodyCol = b.bossId === "valkyrie" ? "#0369a1" : (b.bossId === "omega" ? "#4c1d95" : "#334155");
+        c.fillStyle = b.enraged ? "#7f1d1d" : bodyCol;
+        c.fillRect(-17, -23, 32, 46);
+        c.fillStyle = "#475569";
+        c.fillRect(-12, -16, 24, 32);
 
-      // Cyclops command visor
-      c.fillStyle = "#1e293b";
-      c.fillRect(-6, -10, 16, 20);
-      c.fillStyle = b.enraged ? "#ff2a2a" : "#38bdf8";
-      c.fillRect(6, -7, 5, 14);
+        // Twin arm-mounted autocannons / railguns
+        c.fillStyle = "#0f172a";
+        c.fillRect(4, -25, 30, 7);
+        c.fillRect(4, 18, 30, 7);
+
+        // Frontal energy shield if active
+        if (b.shieldActive) {
+          c.strokeStyle = "#38bdf8";
+          c.lineWidth = 4;
+          c.beginPath();
+          c.arc(6, 0, 30, -0.9, 0.9);
+          c.stroke();
+        }
+
+        // Cyclops command visor
+        c.fillStyle = "#1e293b";
+        c.fillRect(-6, -10, 16, 20);
+        c.fillStyle = b.enraged ? "#ff2a2a" : "#38bdf8";
+        c.fillRect(6, -7, 5, 14);
+      }
 
       c.restore();
     }
 
     // =========================================================================
-    // 8. ARENA GENERATION, ENEMIES, BOSSES & COMBAT HELPERS
+    // 8. ARENA GENERATION, COVER-SEEKING AI, END-OF-LEVEL BOSSES & TROPHIES
     // =========================================================================
     function buildArena() {
       const sector = SECTORS[state.sectorIdx];
@@ -903,87 +1221,144 @@
       state.covers = [];
       state.barrels = [];
       state.craters = [];
+      state.acidPools = [];
+      state.bossTelegraphs = [];
+      state.trophyDrops = [];
       state.grenades = [];
       state.airstrikes = [];
       state.bullets = [];
       state.enemyBullets = [];
+      state.casings = [];
       state.particles = [];
       state.shockwaves = [];
       state.pings = [];
 
+      const ramp = PALETTE_32[sector.theme] || PALETTE_32.desert;
       const center = WORLD_SIZE / 2;
       for (let i = 0; i < 24; i++) {
-        const w = (i % 2 === 0) ? 72 : 44;
-        const h = (i % 2 === 0) ? 44 : 72;
+        const w = (i % 2 === 0) ? 74 : 44;
+        const h = (i % 2 === 0) ? 44 : 74;
         const x = 140 + ((i * 293) % (WORLD_SIZE - 340));
         const y = 140 + ((i * 461) % (WORLD_SIZE - 340));
-        if (Math.hypot(x - center, y - center) < 150) continue;
-        state.covers.push({ x, y, w, h, hp: 140, maxHp: 140, color: sector.cover });
+        if (Math.hypot(x - center, y - center) < 155) continue;
+        state.covers.push({ x, y, w, h, hp: 145, maxHp: 145, color: ramp[0], trim: ramp[3] });
       }
 
       for (let i = 0; i < 10; i++) {
         const x = 180 + ((i * 389) % (WORLD_SIZE - 360));
         const y = 180 + ((i * 521) % (WORLD_SIZE - 360));
-        if (Math.hypot(x - center, y - center) < 170) continue;
+        if (Math.hypot(x - center, y - center) < 175) continue;
         state.barrels.push({ x, y, r: 15, hp: 35, detonated: false });
+      }
+    }
+
+    function findTacticalCover(enemy, threatX, threatY) {
+      let bestSpot = null;
+      let bestScore = Infinity;
+      for (const c of state.covers) {
+        const cx = c.x + c.w / 2;
+        const cy = c.y + c.h / 2;
+        const dx = cx - threatX;
+        const dy = cy - threatY;
+        const len = Math.hypot(dx, dy) || 1;
+        // Position on the sheltered side opposite the player's line of sight
+        const sx = cx + (dx / len) * (Math.max(c.w, c.h) * 0.5 + 22);
+        const sy = cy + (dy / len) * (Math.max(c.w, c.h) * 0.5 + 22);
+        if (sx < 40 || sx > WORLD_SIZE - 40 || sy < 40 || sy > WORLD_SIZE - 40) continue;
+        const dEnemy = Math.hypot(sx - enemy.x, sy - enemy.y);
+        const dThreat = Math.hypot(sx - threatX, sy - threatY);
+        if (dThreat < 140 || dThreat > 430) continue;
+        const score = dEnemy + Math.abs(dThreat - 250) * 0.5;
+        if (score < bestScore) {
+          bestScore = score;
+          bestSpot = { x: sx, y: sy, cover: c };
+        }
+      }
+      return bestSpot;
+    }
+
+    function spawnEnemyBatch(count, waveNum) {
+      const types = ["rifle", "rusher", "sniper", "heavy", "medic"];
+      const sectorMult = 1 + state.sectorIdx * 0.24 + (waveNum - 1) * 0.09;
+      for (let i = 0; i < count; i++) {
+        const edge = (i + state.waveTotalSpawned) % 4;
+        let x = 80, y = 80;
+        if (edge === 0) { x = 100 + Math.random() * (WORLD_SIZE - 200); y = 68; }
+        else if (edge === 1) { x = WORLD_SIZE - 68; y = 100 + Math.random() * (WORLD_SIZE - 200); }
+        else if (edge === 2) { x = 100 + Math.random() * (WORLD_SIZE - 200); y = WORLD_SIZE - 68; }
+        else { x = 68; y = 100 + Math.random() * (WORLD_SIZE - 200); }
+
+        const kind = types[(i + waveNum) % types.length];
+        const baseHp = kind === "heavy" ? 135 : (kind === "rusher" ? 58 : 78);
+        const armor = (state.sectorIdx >= 2 && (kind === "heavy" || kind === "rifle")) ? 0.14 : 0;
+
+        state.enemies.push({
+          isBoss: false,
+          kind,
+          x, y,
+          r: kind === "heavy" ? 16 : 13,
+          hp: Math.round(baseHp * sectorMult),
+          maxHp: Math.round(baseHp * sectorMult),
+          armor,
+          speed: kind === "rusher" ? 158 : (kind === "heavy" ? 78 : 112),
+          angle: 0,
+          walkPhase: Math.random() * 6,
+          fireCd: 0.6 + Math.random() * 1.1,
+          healCd: 3.0,
+          aiTimer: Math.random() * 1.5,
+          coverPos: null,
+          inCover: false,
+          stunTimer: 0,
+          recoil: 0
+        });
+        state.waveTotalSpawned++;
       }
     }
 
     function spawnWave(waveNum) {
       const isCoop = CoopNet.active && CoopNet.partnerConnected;
       const scale = isCoop ? 1.55 : 1.0;
-      const isBossWave = (waveNum % 5 === 0);
       state.enemies = [];
+      state.waveTotalSpawned = 0;
+      state.surgeTriggered = false;
 
-      if (isBossWave) {
-        const sector = SECTORS[state.sectorIdx];
-        const bossHp = Math.round((820 + state.sectorIdx * 240 + waveNum * 60) * scale);
-        state.enemies.push({
-          isBoss: true,
-          name: sector.bossName,
-          x: WORLD_SIZE / 2,
-          y: 170,
-          r: 24,
-          hp: bossHp,
-          maxHp: bossHp,
-          speed: 88 + state.sectorIdx * 6,
-          angle: Math.PI / 2,
-          walkPhase: 0,
-          fireCd: 1.2,
-          specialCd: 4.5,
-          stunTimer: 0,
-          enraged: false
-        });
-        addFeed(`[ALERT] ${sector.bossName} DEPLOYED!`);
-      }
+      const count = Math.round((6 + waveNum * 2 + state.sectorIdx * 2) * scale);
+      spawnEnemyBatch(count, waveNum);
+      updateHudText();
+    }
 
-      const count = Math.round((5 + waveNum * 2 + state.sectorIdx * 2) * scale);
-      const types = ["rifle", "rusher", "sniper", "heavy", "medic"];
-      for (let i = 0; i < count; i++) {
-        const edge = i % 4;
-        let x = 80, y = 80;
-        if (edge === 0) { x = 100 + Math.random() * (WORLD_SIZE - 200); y = 70; }
-        else if (edge === 1) { x = WORLD_SIZE - 70; y = 100 + Math.random() * (WORLD_SIZE - 200); }
-        else if (edge === 2) { x = 100 + Math.random() * (WORLD_SIZE - 200); y = WORLD_SIZE - 70; }
-        else { x = 70; y = 100 + Math.random() * (WORLD_SIZE - 200); }
+    function spawnSectorBoss() {
+      const sector = SECTORS[state.sectorIdx];
+      const isCoop = CoopNet.active && CoopNet.partnerConnected;
+      const scale = isCoop ? 1.55 : 1.0;
+      const baseHpMap = { warden: 2600, viper: 3600, hydra: 4800, valkyrie: 6200, omega: 7800 };
+      const bossHp = Math.round((baseHpMap[sector.bossId] || 3000) * scale);
 
-        const kind = types[(i + waveNum) % types.length];
-        const baseHp = kind === "heavy" ? 135 : (kind === "rusher" ? 55 : 75);
-        state.enemies.push({
-          isBoss: false,
-          kind,
-          x, y,
-          r: kind === "heavy" ? 16 : 13,
-          hp: Math.round(baseHp * (1 + state.sectorIdx * 0.14)),
-          maxHp: Math.round(baseHp * (1 + state.sectorIdx * 0.14)),
-          speed: kind === "rusher" ? 155 : (kind === "heavy" ? 76 : 108),
-          angle: 0,
-          walkPhase: Math.random() * 6,
-          fireCd: 0.6 + Math.random() * 1.1,
-          stunTimer: 0,
-          recoil: 0
-        });
-      }
+      state.bossSpawnedThisLevel = true;
+      state.enemies.push({
+        isBoss: true,
+        bossId: sector.bossId,
+        name: sector.bossName,
+        title: sector.bossTitle,
+        trophyId: sector.trophyId,
+        trophyName: sector.trophyName,
+        x: WORLD_SIZE / 2,
+        y: 165,
+        r: 26,
+        hp: bossHp,
+        maxHp: bossHp,
+        phase: 1,
+        enraged: false,
+        exposedTimer: 0,
+        shieldActive: false,
+        speed: 92 + state.sectorIdx * 6,
+        angle: Math.PI / 2,
+        walkPhase: 0,
+        fireCd: 1.1,
+        specialCd: 3.4,
+        stunTimer: 0
+      });
+      addFeed(`[BOSS ALERT] ${sector.bossName} ENGAGING!`);
       updateHudText();
     }
 
@@ -1006,12 +1381,15 @@
       state.shake = Math.min(18, state.shake + 11);
       spawnShockwave(x, y, radius + 16, "#ff9f1c");
 
-      if (createCrater && state.craters.length < 24) {
-        state.craters.push({ x, y, r: Math.round(radius * 0.56) });
-        stampPixelCraterDecal(x, y, Math.round(radius * 0.56));
+      if (createCrater) {
+        if (state.craters.length >= 24) state.craters.shift();
+        const cr = Math.round(radius * 0.56);
+        state.craters.push({ x, y, r: cr });
+        stampPixelCraterDecal(x, y, cr);
       }
 
-      for (let i = 0; i < 22; i++) {
+      for (let i = 0; i < 20; i++) {
+        if (state.particles.length >= 160) break;
         const ang = Math.random() * Math.PI * 2;
         const spd = 70 + Math.random() * 240;
         state.particles.push({
@@ -1030,23 +1408,64 @@
         const dx = e.x - x, dy = e.y - y;
         const dSq = dx * dx + dy * dy;
         if (dSq <= rSq) {
-          const falloff = 1 - Math.sqrt(dSq) / (radius + 1);
-          e.hp -= Math.round(damage * Math.max(0.35, falloff));
+          const dist = Math.sqrt(dSq) || 1;
+          const falloff = 1 - dist / (radius + 1);
+          damageEnemy(e, damage * Math.max(0.35, falloff), true);
+          if (!e.isBoss) {
+            e.x += (dx / dist) * 38;
+            e.y += (dy / dist) * 38;
+          }
         }
       }
 
       for (const c of state.covers) {
         const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
-        if ((cx - x) ** 2 + (cy - y) ** 2 <= rSq) {
-          c.hp -= damage;
-        }
+        if ((cx - x) ** 2 + (cy - y) ** 2 <= rSq) c.hp -= damage;
       }
 
       for (const b of state.barrels) {
         if (!b.detonated && (b.x - x) ** 2 + (b.y - y) ** 2 <= rSq) {
           b.detonated = true;
-          setTimeout(() => spawnExplosion(b.x, b.y, 96, 130, true), 60);
+          setTimeout(() => spawnExplosion(b.x, b.y, 96, 130, true), 65);
         }
+      }
+    }
+
+    function damageEnemy(e, rawDmg, isExplosive = false) {
+      let dmg = rawDmg;
+      if (e.isBoss) {
+        // Boss ballistic plating & 6% max-HP single-hit cap
+        const resist = e.exposedTimer > 0 ? 0.08 : (e.shieldActive && !isExplosive ? 0.55 : 0.28);
+        dmg = Math.min(e.maxHp * 0.06, dmg * (1 - resist));
+      } else if (e.armor && !isExplosive) {
+        dmg *= (1 - e.armor);
+      }
+      e.hp -= Math.max(1, Math.round(dmg));
+    }
+
+    function triggerBossDefeatCinematic(b) {
+      // Unique multi-stage defeat destruction sequence + Trophy Blueprint Drop
+      const stages = 5;
+      for (let s = 0; s < stages; s++) {
+        setTimeout(() => {
+          const ox = b.x + (Math.random() - 0.5) * 48;
+          const oy = b.y + (Math.random() - 0.5) * 48;
+          const col = b.bossId === "valkyrie" ? "#38bdf8" : (b.bossId === "hydra" ? "#22c55e" : "#f4b41b");
+          spawnShockwave(ox, oy, 75 + s * 14, col);
+          RetroAudio.explosion();
+          if (s === stages - 1) {
+            spawnExplosion(b.x, b.y, 120, 0, b.bossId === "viper");
+          }
+        }, s * 160);
+      }
+
+      if (b.trophyId) {
+        state.trophyDrops.push({
+          x: b.x, y: b.y,
+          trophyId: b.trophyId,
+          trophyName: b.trophyName
+        });
+        addFeed(`[TROPHY DROP] ${b.trophyName.toUpperCase()}!`);
       }
     }
 
@@ -1065,7 +1484,7 @@
     }
 
     // =========================================================================
-    // 9. INPUT HANDLING (MULTI-TOUCH JOYSTICK + DESKTOP WASD/MOUSE)
+    // 9. INPUT HANDLING (TRUE MULTI-TOUCH + DESKTOP WASD/MOUSE)
     // =========================================================================
     const keys = {};
     const mouse = { x: viewW / 2, y: viewH / 2, active: false };
@@ -1075,7 +1494,7 @@
       keys[e.code] = true;
       if (state.mode !== "playing") return;
       if (e.code === "Space") triggerDash();
-      if (e.code === "KeyG") triggerGadget();
+      if (e.code === "KeyE" || e.code === "KeyG") triggerGadget();
       if (e.code === "KeyR") triggerReload();
       if (e.code === "KeyQ") triggerWeaponSwap();
       if (e.code === "KeyC") togglePingBar();
@@ -1170,8 +1589,8 @@
     function triggerDash() {
       const p = state.player;
       if (!p || p.downed || state.dashCooldown > 0) return;
-      const stats = getComputedStats();
-      state.dashCooldown = 2.4;
+      const stats = getComputedWeaponStats();
+      state.dashCooldown = stats.dashCd;
       state.dashTimer = 0.18;
       p.vx = Math.cos(p.angle) * (stats.dashDist / 0.18);
       p.vy = Math.sin(p.angle) * (stats.dashDist / 0.18);
@@ -1180,9 +1599,10 @@
 
     function triggerReload() {
       if (!state.player || state.player.downed || state.reloadTimer > 0) return;
-      const stats = getComputedStats();
+      const stats = getComputedWeaponStats();
       if (state.ammo[state.activeSlot] >= stats.magCap) return;
       state.reloadTimer = stats.reloadTime;
+      state.sustainedShots = 0;
       RetroAudio.tone(440, 0.07, "square", 0.06, 620);
     }
 
@@ -1190,7 +1610,8 @@
       if (!state.player || state.player.downed) return;
       state.activeSlot = state.activeSlot === "primary" ? "secondary" : "primary";
       state.reloadTimer = 0;
-      const stats = getComputedStats();
+      state.sustainedShots = 0;
+      const stats = getComputedWeaponStats();
       if (state.ammo[state.activeSlot] > stats.magCap) state.ammo[state.activeSlot] = stats.magCap;
       RetroAudio.tone(520, 0.06, "triangle", 0.07);
     }
@@ -1198,7 +1619,7 @@
     function triggerGadget() {
       const p = state.player;
       if (!p || p.downed || state.gadgetCooldown > 0) return;
-      const stats = getComputedStats();
+      const stats = getComputedWeaponStats();
       const gdg = stats.gdg;
       state.gadgetCooldown = gdg.cd;
 
@@ -1207,18 +1628,18 @@
           type: gdg.id,
           x: p.x + Math.cos(p.angle) * 18,
           y: p.y + Math.sin(p.angle) * 18,
-          vx: Math.cos(p.angle) * 340,
-          vy: Math.sin(p.angle) * 340,
+          vx: Math.cos(p.angle) * 350,
+          vy: Math.sin(p.angle) * 350,
           fuse: gdg.id === "frag" ? 1.5 : 1.0
         });
       } else if (gdg.id === "a10") {
-        addFeed("[CAS] A-10 WARTHOG INBOUND!");
-        for (let i = 0; i < 3; i++) {
-          const dist = 120 + i * 95;
+        addFeed("[CAS] A-10 ROCKET STRAFE INBOUND!");
+        for (let i = 0; i < 5; i++) {
+          const dist = 100 + i * 75;
           state.airstrikes.push({
             x: p.x + Math.cos(p.angle) * dist,
             y: p.y + Math.sin(p.angle) * dist,
-            timer: 0.75 + i * 0.28
+            timer: 0.65 + i * 0.22
           });
         }
       }
@@ -1275,19 +1696,17 @@
 
       const p = state.player;
       if (!p) return;
-      const stats = getComputedStats();
+      const stats = getComputedWeaponStats();
 
-      // Cooldowns & Reload
       if (state.fireCooldown > 0) state.fireCooldown -= dt;
       if (state.dashCooldown > 0) state.dashCooldown -= dt;
       if (state.gadgetCooldown > 0) state.gadgetCooldown -= dt;
       if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - dt * 24);
+      if (p.chillTimer > 0) p.chillTimer -= dt;
 
       if (state.reloadTimer > 0) {
         state.reloadTimer -= dt;
-        if (state.reloadTimer <= 0) {
-          state.ammo[state.activeSlot] = stats.magCap;
-        }
+        if (state.reloadTimer <= 0) state.ammo[state.activeSlot] = stats.magCap;
       }
 
       // Movement vector
@@ -1302,36 +1721,67 @@
       const mLen = Math.hypot(mx, my);
       if (mLen > 1) { mx /= mLen; my /= mLen; }
 
+      const chillMult = p.chillTimer > 0 ? 0.65 : 1.0;
       if (state.dashTimer > 0) {
         state.dashTimer -= dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
       } else {
-        p.x += mx * stats.moveSpeed * dt;
-        p.y += my * stats.moveSpeed * dt;
+        p.x += mx * stats.moveSpeed * chillMult * dt;
+        p.y += my * stats.moveSpeed * chillMult * dt;
       }
       if (mLen > 0.12 && !p.downed) p.walkPhase += dt * 13;
       resolveCircleCover(p);
 
-      // Blast crater hazard (vaultable while dashing)
+      // Blast crater abyss hazard (vaultable while dashing) & Acid pools
       if (state.dashTimer <= 0 && !p.downed) {
         for (const cr of state.craters) {
-          if ((p.x - cr.x) ** 2 + (p.y - cr.y) ** 2 < (cr.r * 0.72) ** 2) {
-            p.hp -= 26 * dt;
+          if ((p.x - cr.x) ** 2 + (p.y - cr.y) ** 2 < (cr.r * 0.68) ** 2) {
+            p.hp -= 34 * dt;
+          }
+        }
+        for (const ap of state.acidPools) {
+          if ((p.x - ap.x) ** 2 + (p.y - ap.y) ** 2 < ap.r * ap.r) {
+            p.hp -= 20 * dt;
           }
         }
       }
 
-      // Smooth camera tracking
+      // Collect Boss Trophy Blueprint drops
+      for (let i = state.trophyDrops.length - 1; i >= 0; i--) {
+        const td = state.trophyDrops[i];
+        if ((p.x - td.x) ** 2 + (p.y - td.y) ** 2 <= 38 * 38) {
+          if (!profile.trophies.includes(td.trophyId)) {
+            profile.trophies.push(td.trophyId);
+            saveProfile();
+          }
+          RetroAudio.revive();
+          addFeed(`[UNLOCKED] ${td.trophyName.toUpperCase()}!`);
+          state.trophyDrops.splice(i, 1);
+        }
+      }
+
+      // Smooth sub-pixel camera tracking
       const camFactor = 1 - Math.exp(-12 * dt);
       state.camX += (p.x - state.camX) * camFactor;
       state.camY += (p.y - state.camY) * camFactor;
 
-      // Auto-target lock-on or mouse aim + auto-fire
-      let nearest = null, bestDistSq = 440 * 440;
+      // Target Lock-On Acquisition & Sightline Ring
+      let nearest = null, bestDistSq = stats.range * stats.range;
       for (const e of state.enemies) {
         const dSq = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
         if (dSq < bestDistSq) { bestDistSq = dSq; nearest = e; }
+      }
+
+      if (nearest !== state.lockTarget) {
+        state.lockTarget = nearest;
+        state.lockProgress = 0;
+      }
+      if (nearest && !p.downed) {
+        state.lockProgress = Math.min(1, state.lockProgress + stats.lockSpeed * dt);
+      } else {
+        state.lockProgress = 0;
+        state.sustainedShots = 0;
       }
 
       let desiredAngle = p.angle;
@@ -1346,26 +1796,49 @@
       }
       p.angle = lerpAngle(p.angle, desiredAngle, 1 - Math.exp(-22 * dt));
 
-      // Auto-fire when locked onto hostile in range
-      if (nearest && !p.downed && state.reloadTimer <= 0 && state.fireCooldown <= 0) {
+      // Auto-fire once target lock-on completes
+      if (nearest && state.lockProgress >= 0.95 && !p.downed && state.reloadTimer <= 0 && state.fireCooldown <= 0) {
         if (state.ammo[state.activeSlot] <= 0) {
           triggerReload();
         } else {
           state.ammo[state.activeSlot]--;
-          state.fireCooldown = 60 / stats.wpn.rpm;
-          p.recoil = 4;
-          RetroAudio.shoot(stats.wpn.id, stats.muz.id);
-          const muzzleX = p.x + Math.cos(p.angle) * 20 - Math.sin(p.angle) * 6.5;
-          const muzzleY = p.y + Math.sin(p.angle) * 20 + Math.cos(p.angle) * 6.5;
+          state.fireCooldown = 60 / stats.rpm;
+          state.sustainedShots++;
+          p.recoil = 4.2;
+
+          const lowAmmo = state.ammo[state.activeSlot] <= Math.ceil(stats.magCap * 0.2);
+          RetroAudio.shoot(stats.wpn.id, stats.muz.id, lowAmmo);
+
+          const muzzleX = p.x + Math.cos(p.angle) * 21 - Math.sin(p.angle) * 6.5;
+          const muzzleY = p.y + Math.sin(p.angle) * 21 + Math.cos(p.angle) * 6.5;
+
+          // Airborne spinning brass casing
+          if (state.casings.length < 90 && !stats.wpn.explosive) {
+            const ejectAng = p.angle + Math.PI * 0.55 + (Math.random() - 0.5) * 0.4;
+            state.casings.push({
+              x: p.x + Math.cos(p.angle) * 8 - Math.sin(p.angle) * 6.5,
+              y: p.y + Math.sin(p.angle) * 8 + Math.cos(p.angle) * 6.5,
+              vx: Math.cos(ejectAng) * (55 + Math.random() * 45),
+              vy: Math.sin(ejectAng) * (55 + Math.random() * 45),
+              rot: Math.random() * 6,
+              life: 0.42
+            });
+          }
+
+          // M249 SAW sustained-fire ramp-up stability
+          const lmgBonus = (stats.wpn.id === "m249" && state.sustainedShots > 5) ? 0.68 : 1.0;
+          const finalSpread = stats.spread * lmgBonus;
 
           for (let i = 0; i < stats.wpn.pellets; i++) {
-            const ang = p.angle + (Math.random() - 0.5) * stats.spread;
+            const ang = p.angle + (Math.random() - 0.5) * finalSpread;
             state.bullets.push({
               x: muzzleX, y: muzzleY,
               vx: Math.cos(ang) * stats.wpn.speed,
               vy: Math.sin(ang) * stats.wpn.speed,
               dmg: stats.damage,
-              life: 0.95
+              pierce: stats.pierce,
+              explosive: stats.wpn.explosive,
+              life: stats.range / stats.wpn.speed
             });
           }
           if (state.ammo[state.activeSlot] === 0) triggerReload();
@@ -1395,40 +1868,37 @@
         }
       }
 
-      // Update player bullets
-      for (let i = state.bullets.length - 1; i >= 0; i--) {
-        const b = state.bullets[i];
+      // Update player projectiles
+      compactArray(state.bullets, (b) => {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-        let hit = b.life <= 0 || b.x < 16 || b.x > WORLD_SIZE - 16 || b.y < 16 || b.y > WORLD_SIZE - 16;
+        if (b.life <= 0 || b.x < 16 || b.x > WORLD_SIZE - 16 || b.y < 16 || b.y > WORLD_SIZE - 16) return false;
 
-        if (!hit) {
-          for (const c of state.covers) {
-            if (b.x >= c.x && b.x <= c.x + c.w && b.y >= c.y && b.y <= c.y + c.h) {
-              c.hp -= b.dmg * 0.45;
-              hit = true;
-              break;
-            }
+        for (const c of state.covers) {
+          if (b.x >= c.x && b.x <= c.x + c.w && b.y >= c.y && b.y <= c.y + c.h) {
+            c.hp -= b.dmg * 0.45;
+            if (b.explosive) spawnExplosion(b.x, b.y, 108, b.dmg, true);
+            return false;
           }
         }
-        if (!hit) {
-          for (const br of state.barrels) {
-            if (!br.detonated && (b.x - br.x) ** 2 + (b.y - br.y) ** 2 <= (br.r + 4) ** 2) {
-              br.hp -= b.dmg;
-              hit = true;
-              if (br.hp <= 0) {
-                br.detonated = true;
-                spawnExplosion(br.x, br.y, 102, 135, true);
-              }
-              break;
+        for (const br of state.barrels) {
+          if (!br.detonated && (b.x - br.x) ** 2 + (b.y - br.y) ** 2 <= (br.r + 4) ** 2) {
+            br.hp -= b.dmg;
+            if (br.hp <= 0 || b.explosive) {
+              br.detonated = true;
+              spawnExplosion(br.x, br.y, 102, 135, true);
             }
+            return false;
           }
         }
-        if (!hit) {
-          for (const e of state.enemies) {
-            if ((b.x - e.x) ** 2 + (b.y - e.y) ** 2 <= (e.r + 4) ** 2) {
-              e.hp -= b.dmg;
-              hit = true;
-              for (let k = 0; k < 3; k++) {
+        for (const e of state.enemies) {
+          if ((b.x - e.x) ** 2 + (b.y - e.y) ** 2 <= (e.r + 4) ** 2) {
+            if (b.explosive) {
+              spawnExplosion(b.x, b.y, 114, b.dmg, true);
+              return false;
+            }
+            damageEnemy(e, b.dmg, false);
+            for (let k = 0; k < 3; k++) {
+              if (state.particles.length < 160) {
                 state.particles.push({
                   x: b.x, y: b.y,
                   vx: (Math.random() - 0.5) * 140,
@@ -1436,151 +1906,274 @@
                   life: 0.2, maxLife: 0.2, size: 3, color: "#f4b41b"
                 });
               }
-              break;
             }
+            b.pierce--;
+            if (b.pierce <= 0) return false;
           }
         }
-        if (hit) state.bullets.splice(i, 1);
-      }
+        return true;
+      });
 
-      // Remove destroyed covers & detonated barrels
-      for (let i = state.covers.length - 1; i >= 0; i--) {
-        if (state.covers[i].hp <= 0) {
-          const c = state.covers[i];
-          decalCtx.fillStyle = "rgba(25,22,20,0.45)";
+      // Remove destroyed covers & stamp rubble
+      compactArray(state.covers, (c) => {
+        if (c.hp <= 0) {
+          decalCtx.fillStyle = "rgba(25,22,20,0.48)";
           decalCtx.fillRect(c.x, c.y, c.w, c.h);
-          state.covers.splice(i, 1);
+          return false;
         }
-      }
-      state.barrels = state.barrels.filter(b => !b.detonated);
+        return true;
+      });
+      compactArray(state.barrels, (b) => !b.detonated);
 
       // Update Grenades & A-10 Airstrikes
-      for (let i = state.grenades.length - 1; i >= 0; i--) {
-        const g = state.grenades[i];
+      compactArray(state.grenades, (g) => {
         g.x += g.vx * dt; g.y += g.vy * dt;
-        g.vx *= Math.pow(0.16, dt); g.vy *= Math.pow(0.16, dt);
+        g.vx *= Math.pow(0.18, dt); g.vy *= Math.pow(0.18, dt);
+        // Bounce off covers
+        for (const c of state.covers) {
+          if (g.x >= c.x && g.x <= c.x + c.w && g.y >= c.y && g.y <= c.y + c.h) {
+            g.vx = -g.vx * 0.6; g.vy = -g.vy * 0.6;
+            g.x += g.vx * dt * 2; g.y += g.vy * dt * 2;
+          }
+        }
         g.fuse -= dt;
         if (g.fuse <= 0) {
           if (g.type === "frag") {
-            spawnExplosion(g.x, g.y, 112, 165, true);
+            spawnExplosion(g.x, g.y, 115, 175, true);
           } else {
-            RetroAudio.tone(1400, 0.22, "sine", 0.14, 420);
-            spawnShockwave(g.x, g.y, 145, "#e0f2fe");
+            RetroAudio.tone(1450, 0.24, "sine", 0.14, 420);
+            spawnShockwave(g.x, g.y, 150, "#e0f2fe");
             for (const e of state.enemies) {
-              if ((e.x - g.x) ** 2 + (e.y - g.y) ** 2 <= 145 * 145) e.stunTimer = 3.2;
+              if ((e.x - g.x) ** 2 + (e.y - g.y) ** 2 <= 150 * 150) {
+                e.stunTimer = e.isBoss ? 1.8 : 3.5;
+              }
             }
           }
-          state.grenades.splice(i, 1);
+          return false;
         }
-      }
+        return true;
+      });
 
-      for (let i = state.airstrikes.length - 1; i >= 0; i--) {
-        const a = state.airstrikes[i];
+      compactArray(state.airstrikes, (a) => {
         a.timer -= dt;
         if (a.timer <= 0) {
-          spawnExplosion(a.x, a.y, 125, 210, true);
-          state.airstrikes.splice(i, 1);
+          spawnExplosion(a.x, a.y, 128, 215, true);
+          return false;
         }
-      }
+        return true;
+      });
 
-      // Update Enemies & Bosses
-      let bossActive = false, bossEnraged = false;
-      for (let i = state.enemies.length - 1; i >= 0; i--) {
-        const e = state.enemies[i];
+      // Update Boss Telegraphs & Acid Pools
+      compactArray(state.bossTelegraphs, (tg) => {
+        tg.timer -= dt;
+        if (tg.timer <= 0) {
+          if (tg.kind === "missile" || tg.kind === "artillery") {
+            spawnExplosion(tg.x, tg.y, 96, 130, true);
+          } else if (tg.kind === "railgun") {
+            for (let d = 0; d < 540; d += 18) {
+              const rx = tg.x + Math.cos(tg.angle) * d;
+              const ry = tg.y + Math.sin(tg.angle) * d;
+              state.particles.push({ x: rx, y: ry, vx: 0, vy: 0, life: 0.35, maxLife: 0.35, size: 7, color: "#38bdf8" });
+              if ((p.x - rx) ** 2 + (p.y - ry) ** 2 <= 22 * 22 && state.dashTimer <= 0) {
+                p.hp -= 36 * (1 - stats.dr);
+                p.chillTimer = 2.5;
+                break;
+              }
+            }
+          }
+          return false;
+        }
+        return true;
+      });
+
+      compactArray(state.acidPools, (ap) => {
+        ap.life -= dt;
+        return ap.life > 0;
+      });
+
+      // Update Enemies, Cover-Seeking AI & Multi-Phase Bosses
+      let activeBoss = null;
+      compactArray(state.enemies, (e) => {
         if (e.hp <= 0) {
-          const reward = e.isBoss ? 140 : 18;
+          const reward = Math.round((e.isBoss ? 180 : 20) * stats.scrapMult);
           state.salvageEarned += reward;
           profile.salvage += reward;
           saveProfile();
-          addFeed(e.isBoss ? `[VICTORY] ${e.name} ELIMINATED (+${reward})` : `HOSTILE NEUTRALIZED (+${reward})`);
-          spawnShockwave(e.x, e.y, e.isBoss ? 90 : 32, "#ef4444");
-          state.enemies.splice(i, 1);
-          continue;
+          if (e.isBoss) {
+            addFeed(`[DEFEATED] ${e.name} (+${reward} SCRAP)!`);
+            triggerBossDefeatCinematic(e);
+          } else {
+            addFeed(`HOSTILE DOWN (+${reward} SCRAP)`);
+            spawnShockwave(e.x, e.y, 30, "#ef4444");
+          }
+          return false;
         }
 
         if (e.isBoss) {
-          bossActive = true;
-          if (!e.enraged && e.hp < e.maxHp * 0.5) {
+          activeBoss = e;
+          if (e.exposedTimer > 0) e.exposedTimer -= dt;
+          if (e.phase === 1 && e.hp <= e.maxHp * 0.5) {
+            e.phase = 2;
             e.enraged = true;
-            addFeed(`[WARNING] ${e.name} OVERDRIVE PHASE!`);
+            e.speed *= 1.25;
+            spawnShockwave(e.x, e.y, 175, "#ef4444");
+            addFeed(`[PHASE 2] ${e.name} ENRAGED!`);
+            if (e.bossId === "omega") spawnEnemyBatch(4, state.wave);
           }
-          if (e.enraged) bossEnraged = true;
         }
 
-        if (e.stunTimer > 0) { e.stunTimer -= dt; continue; }
+        if (e.stunTimer > 0) { e.stunTimer -= dt; return true; }
 
-        // Choose closest active operative
+        // Select closest living operative
         let target = p;
         if (CoopNet.active && CoopNet.partnerConnected && state.ally && !state.ally.downed) {
           const dP = (p.x - e.x) ** 2 + (p.y - e.y) ** 2;
           const dA = (state.ally.x - e.x) ** 2 + (state.ally.y - e.y) ** 2;
-          if (dA < dP && !p.downed) target = state.ally;
-          if (p.downed) target = state.ally;
+          if ((dA < dP && !p.downed) || p.downed) target = state.ally;
         }
 
         const dx = target.x - e.x, dy = target.y - e.y;
         const dist = Math.hypot(dx, dy) || 1;
         e.angle = lerpAngle(e.angle, Math.atan2(dy, dx), 1 - Math.exp(-10 * dt));
 
-        const preferredRange = e.kind === "rusher" ? 36 : (e.kind === "sniper" ? 310 : 195);
-        if (dist > preferredRange) {
-          e.x += (dx / dist) * e.speed * dt;
-          e.y += (dy / dist) * e.speed * dt;
-          e.walkPhase += dt * 11;
-          resolveCircleCover(e);
-        }
-
-        e.fireCd -= dt;
-        if (e.fireCd <= 0 && dist < 480) {
-          if (e.isBoss) {
-            e.fireCd = e.enraged ? 0.52 : 0.82;
+        if (e.isBoss) {
+          // Boss movement & telegraphed special attacks
+          if (dist > 185) {
+            e.x += (dx / dist) * e.speed * dt;
+            e.y += (dy / dist) * e.speed * dt;
+            e.walkPhase += dt * 10;
+            if (e.bossId !== "viper") resolveCircleCover(e);
+          }
+          e.fireCd -= dt;
+          if (e.fireCd <= 0) {
+            e.fireCd = e.enraged ? 0.55 : 0.85;
             const fan = e.enraged ? [-0.24, -0.08, 0.08, 0.24] : [-0.14, 0, 0.14];
             for (const off of fan) {
               const ang = e.angle + off;
-              state.enemyBullets.push({ x: e.x + Math.cos(ang) * 26, y: e.y + Math.sin(ang) * 26, vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, dmg: 16, life: 1.6 });
+              state.enemyBullets.push({ x: e.x + Math.cos(ang) * 28, y: e.y + Math.sin(ang) * 28, vx: Math.cos(ang) * 365, vy: Math.sin(ang) * 365, dmg: 16, life: 1.65 });
             }
-          } else {
-            e.fireCd = e.kind === "sniper" ? 1.85 : (e.kind === "heavy" ? 0.45 : 1.15);
-            const spd = e.kind === "sniper" ? 520 : 320;
+          }
+          e.specialCd -= dt;
+          if (e.specialCd <= 0) {
+            e.specialCd = e.enraged ? 3.2 : 4.6;
+            e.exposedTimer = 1.6; // Weakpoint window right after signature attack
+            if (e.bossId === "warden") {
+              e.shieldActive = !e.shieldActive;
+              e.x += Math.cos(e.angle) * 75;
+              e.y += Math.sin(e.angle) * 75;
+              resolveCircleCover(e);
+              spawnShockwave(e.x, e.y, 110, "#f59e0b");
+            } else if (e.bossId === "viper" || e.bossId === "omega") {
+              for (let m = 0; m < (e.enraged ? 3 : 2); m++) {
+                state.bossTelegraphs.push({
+                  kind: "missile",
+                  x: target.x + (Math.random() - 0.5) * 90,
+                  y: target.y + (Math.random() - 0.5) * 90,
+                  timer: 1.05
+                });
+              }
+            } else if (e.bossId === "hydra") {
+              state.acidPools.push({ x: target.x, y: target.y, r: 46, life: 6.5 });
+            } else if (e.bossId === "valkyrie") {
+              e.shieldActive = !e.shieldActive;
+              state.bossTelegraphs.push({ kind: "railgun", x: e.x, y: e.y, angle: e.angle, timer: 0.95 });
+            }
+          }
+        } else {
+          // Standard Trooper Tactical Cover-Seeking & Archetype AI
+          e.aiTimer -= dt;
+          if (e.aiTimer <= 0 && (e.kind === "rifle" || e.kind === "sniper" || e.kind === "medic")) {
+            e.aiTimer = 1.6 + Math.random();
+            e.coverPos = findTacticalCover(e, target.x, target.y);
+          }
+
+          let goalX = target.x, goalY = target.y;
+          let stopDist = e.kind === "rusher" ? 36 : (e.kind === "sniper" ? 320 : 210);
+          e.inCover = false;
+
+          if (e.coverPos && e.coverPos.cover.hp > 0) {
+            goalX = e.coverPos.x;
+            goalY = e.coverPos.y;
+            stopDist = 14;
+            if (Math.hypot(goalX - e.x, goalY - e.y) <= 22) e.inCover = true;
+          }
+
+          const gdx = goalX - e.x, gdy = goalY - e.y;
+          const gDist = Math.hypot(gdx, gdy) || 1;
+          if (gDist > stopDist && dist <= stats.aggroRadius * 1.35) {
+            e.x += (gdx / gDist) * e.speed * dt;
+            e.y += (gdy / gDist) * e.speed * dt;
+            e.walkPhase += dt * 11;
+            resolveCircleCover(e);
+          }
+
+          // Medic heals nearby wounded allies
+          if (e.kind === "medic") {
+            e.healCd -= dt;
+            if (e.healCd <= 0) {
+              e.healCd = 3.5;
+              for (const allyUnit of state.enemies) {
+                if (!allyUnit.isBoss && allyUnit.hp < allyUnit.maxHp && (allyUnit.x - e.x) ** 2 + (allyUnit.y - e.y) ** 2 < 140 * 140) {
+                  allyUnit.hp = Math.min(allyUnit.maxHp, allyUnit.hp + 28);
+                  spawnShockwave(allyUnit.x, allyUnit.y, 24, "#4ade80");
+                  break;
+                }
+              }
+            }
+          }
+
+          e.fireCd -= dt;
+          if (e.fireCd <= 0 && dist < 490) {
+            e.fireCd = e.kind === "sniper" ? 1.85 : (e.kind === "heavy" ? 0.44 : 1.15);
+            const spd = e.kind === "sniper" ? 530 : 325;
             const dmg = e.kind === "sniper" ? 22 : (e.kind === "rusher" ? 14 : 11);
-            state.enemyBullets.push({ x: e.x + Math.cos(e.angle) * 16, y: e.y + Math.sin(e.angle) * 16, vx: Math.cos(e.angle) * spd, vy: Math.sin(e.angle) * spd, dmg, life: 1.5 });
+            if (state.enemyBullets.length < 140) {
+              state.enemyBullets.push({ x: e.x + Math.cos(e.angle) * 16, y: e.y + Math.sin(e.angle) * 16, vx: Math.cos(e.angle) * spd, vy: Math.sin(e.angle) * spd, dmg, life: 1.55 });
+            }
           }
         }
+        return true;
+      });
+
+      // Mid-wave reinforcement surge once 50% cleared
+      if (!state.surgeTriggered && state.waveTotalSpawned > 0 && state.enemies.length <= Math.floor(state.waveTotalSpawned * 0.45) && !activeBoss) {
+        state.surgeTriggered = true;
+        spawnEnemyBatch(3 + Math.floor(state.wave * 0.8), state.wave);
+        addFeed("[SURGE] HOSTILE REINFORCEMENTS FLANKING!");
       }
 
-      // Enemy bullets
-      for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
-        const b = state.enemyBullets[i];
+      // Enemy projectiles
+      compactArray(state.enemyBullets, (b) => {
         b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-        let hit = b.life <= 0;
-        if (!hit) {
-          for (const c of state.covers) {
-            if (b.x >= c.x && b.x <= c.x + c.w && b.y >= c.y && b.y <= c.y + c.h) { hit = true; break; }
-          }
+        if (b.life <= 0) return false;
+        for (const c of state.covers) {
+          if (b.x >= c.x && b.x <= c.x + c.w && b.y >= c.y && b.y <= c.y + c.h) return false;
         }
-        if (!hit && !p.downed && state.dashTimer <= 0 && (b.x - p.x) ** 2 + (b.y - p.y) ** 2 <= (p.r + 3) ** 2) {
+        if (!p.downed && state.dashTimer <= 0 && (b.x - p.x) ** 2 + (b.y - p.y) ** 2 <= (p.r + 3) ** 2) {
           p.hp -= b.dmg * (1 - stats.dr);
-          hit = true;
+          return false;
         }
-        if (hit) state.enemyBullets.splice(i, 1);
-      }
+        return true;
+      });
 
-      // Particles, shockwaves & pings
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const pt = state.particles[i];
+      // Casings, Particles, Shockwaves & Pings
+      compactArray(state.casings, (cs) => {
+        cs.x += cs.vx * dt; cs.y += cs.vy * dt; cs.rot += dt * 18; cs.life -= dt;
+        return cs.life > 0;
+      });
+      compactArray(state.particles, (pt) => {
         pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-        if (pt.life <= 0) state.particles.splice(i, 1);
-      }
-      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
-        const sw = state.shockwaves[i];
+        return pt.life > 0;
+      });
+      compactArray(state.shockwaves, (sw) => {
         sw.r += (sw.maxR - sw.r) * (1 - Math.exp(-12 * dt)) + 45 * dt;
         sw.alpha -= dt * 2.4;
-        if (sw.alpha <= 0) state.shockwaves.splice(i, 1);
-      }
-      for (let i = state.pings.length - 1; i >= 0; i--) {
-        state.pings[i].life -= dt;
-        if (state.pings[i].life <= 0) state.pings.splice(i, 1);
-      }
+        return sw.alpha > 0;
+      });
+      compactArray(state.pings, (pg) => {
+        pg.life -= dt;
+        return pg.life > 0;
+      });
 
       // Downed / Defeat check
       if (p.hp <= 0) {
@@ -1600,23 +2193,38 @@
         }
       }
 
-      // Wave progression
+      // Wave & Strict End-of-Level Boss Progression
       if (state.enemies.length === 0) {
         state.waveClearTimer += dt;
-        if (state.waveClearTimer >= 1.6) {
+        if (state.waveClearTimer >= 1.5) {
           state.waveClearTimer = 0;
-          if (state.sectorIdx < 5 && state.wave >= state.maxWaves) {
-            endMission(true);
-            return;
+          if (state.sectorIdx < 5) {
+            if (state.wave < state.maxWaves) {
+              state.wave++;
+              p.hp = Math.min(stats.maxHp, p.hp + 20);
+              spawnWave(state.wave);
+            } else if (!state.bossSpawnedThisLevel) {
+              spawnSectorBoss();
+            } else if (state.trophyDrops.length === 0) {
+              endMission(true);
+              return;
+            }
+          } else {
+            // Endless Survival: boss every 5th wave
+            if (state.wave % 5 === 0 && !state.bossSpawnedThisLevel) {
+              spawnSectorBoss();
+            } else {
+              state.wave++;
+              state.bossSpawnedThisLevel = false;
+              p.hp = Math.min(stats.maxHp, p.hp + 20);
+              spawnWave(state.wave);
+            }
           }
-          state.wave++;
-          p.hp = Math.min(stats.maxHp, p.hp + 20);
-          spawnWave(state.wave);
         }
       }
 
-      RetroAudio.updateMusic(dt, true, bossActive, bossEnraged);
-      updateHudText();
+      RetroAudio.updateMusic(dt, true, activeBoss);
+      updateHudText(activeBoss);
     }
 
     // =========================================================================
@@ -1634,17 +2242,26 @@
       ctx.save();
       ctx.translate(-camLeft, -camTop);
 
-      // Floor + persistent decals
       ctx.drawImage(floorCanvas, 0, 0);
       ctx.drawImage(decalCanvas, 0, 0);
 
-      // Covers
+      // Acid Pools
+      for (const ap of state.acidPools) {
+        ctx.fillStyle = "rgba(34, 197, 94, 0.36)";
+        ctx.beginPath();
+        ctx.arc(ap.x, ap.y, ap.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Covers with 32-bit bevel & damage cracks
       for (const c of state.covers) {
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fillStyle = "rgba(0,0,0,0.36)";
         ctx.fillRect(c.x + 4, c.y + 5, c.w, c.h);
         ctx.fillStyle = c.color;
         ctx.fillRect(c.x, c.y, c.w, c.h);
-        ctx.strokeStyle = "#1e2630";
+        ctx.fillStyle = c.trim;
+        ctx.fillRect(c.x, c.y + c.h - 5, c.w, 5);
+        ctx.strokeStyle = "#182028";
         ctx.lineWidth = 2;
         ctx.strokeRect(c.x, c.y, c.w, c.h);
       }
@@ -1657,11 +2274,41 @@
         ctx.fillRect(b.x - 11, b.y - 3, 22, 6);
       }
 
-      // Airstrike target zones
-      for (const a of state.airstrikes) {
+      // Collectible Boss Trophy Blueprint Drops
+      for (const td of state.trophyDrops) {
+        const bob = Math.sin(state.time * 6) * 4;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(td.x, td.y, 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#f4b41b";
+        ctx.fillRect(td.x - 9, td.y - 9 + bob, 18, 18);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 10px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("TROPHY", td.x, td.y - 16 + bob);
+      }
+
+      // Boss Telegraphs & Airstrike Zones
+      for (const tg of state.bossTelegraphs) {
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 2;
-        ctx.strokeRect(a.x - 45, a.y - 45, 90, 90);
+        if (tg.kind === "railgun") {
+          ctx.beginPath();
+          ctx.moveTo(tg.x, tg.y);
+          ctx.lineTo(tg.x + Math.cos(tg.angle) * 540, tg.y + Math.sin(tg.angle) * 540);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, 44, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      for (const a of state.airstrikes) {
+        ctx.strokeStyle = "#f4b41b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(a.x - 42, a.y - 42, 84, 84);
       }
 
       // Grenades
@@ -1679,21 +2326,38 @@
             ? { suit: "#3f3f46", vest: "#18181b", pauldron: "#71717a", pack: "#27272a", helmet: "#27272a", visor: "#ef4444" }
             : (e.kind === "rusher"
               ? { suit: "#7f1d1d", vest: "#450a0a", pauldron: "#b91c1c", pack: "#292524", helmet: "#450a0a", visor: "#facc15" }
-              : { suit: "#5c2b29", vest: "#3b1d1c", pauldron: "#7c3aed", pack: "#2e1a19", helmet: "#3b1d1c", visor: "#ff595e" });
+              : (e.kind === "sniper"
+                ? { suit: "#365314", vest: "#1a2e05", pauldron: "#4d7c0f", pack: "#14532d", helmet: "#3f6212", visor: "#38bdf8", laser: "rgba(239,68,68,0.45)" }
+                : { suit: "#5c2b29", vest: "#3b1d1c", pauldron: "#7c3aed", pack: "#2e1a19", helmet: "#3b1d1c", visor: "#ff595e" }));
           drawHumanoidOperative(ctx, e, pal);
+
+          // 8-bit blue shield icon overhead when in tactical cover
+          if (e.inCover) {
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(e.x - 4, e.y - e.r - 21, 8, 7);
+          }
+          // Enemy HP bar
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(e.x - 13, e.y - e.r - 11, 26, 4);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(e.x - 13, e.y - e.r - 11, 26 * Math.max(0, e.hp / e.maxHp), 4);
         }
-        // Enemy HP bar
-        const bw = e.isBoss ? 56 : 26;
-        ctx.fillStyle = "#111827";
-        ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw, 4);
-        ctx.fillStyle = e.isBoss ? "#f4b41b" : "#ef4444";
-        ctx.fillRect(e.x - bw / 2, e.y - e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 4);
+      }
+
+      // Target Lock-On Progress Ring
+      if (state.lockTarget && state.lockProgress > 0) {
+        const lt = state.lockTarget;
+        ctx.strokeStyle = state.lockProgress >= 0.95 ? "#ef4444" : "#f4b41b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(lt.x, lt.y, lt.r + 9, -Math.PI / 2, -Math.PI / 2 + state.lockProgress * Math.PI * 2);
+        ctx.stroke();
       }
 
       // Co-op Partner Operative
       if (CoopNet.active && CoopNet.partnerConnected && state.ally) {
         drawHumanoidOperative(ctx, state.ally, {
-          suit: "#991b1b", vest: "#451a03", pauldron: "#d97706", pack: "#78350f", helmet: "#b45309", visor: "#fef08a", laser: "rgba(250,204,21,0.35)"
+          suit: "#991b1b", vest: "#451a03", pauldron: "#d97706", pack: "#78350f", helmet: "#b45309", visor: "#fef08a", laser: "rgba(250,204,21,0.32)"
         });
         if (state.ally.reviveProgress > 0) {
           ctx.strokeStyle = "#60a5fa";
@@ -1704,13 +2368,25 @@
         }
       }
 
-      // Local Player Operative
+      // Local Player Operative + Sightline Ring
       if (state.player) {
-        drawHumanoidOperative(ctx, state.player, {
-          suit: "#2b4c7e", vest: "#1e293b", pauldron: "#3b82f6", pack: "#1d3557", helmet: "#2563eb", visor: "#38bdf8", laser: "rgba(56,189,248,0.35)"
-        });
+        const stats = getComputedWeaponStats();
+        ctx.strokeStyle = "rgba(127, 176, 105, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(state.player.x, state.player.y, stats.range, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawHumanoidOperative(
+          ctx,
+          state.player,
+          getPlayerPalette(),
+          profile.equippedOptic,
+          profile.equippedMuzzle,
+          profile.equippedGrip
+        );
+
         if (state.reloadTimer > 0) {
-          const stats = getComputedStats();
           const pct = 1 - (state.reloadTimer / stats.reloadTime);
           ctx.fillStyle = "#0f172a";
           ctx.fillRect(state.player.x - 18, state.player.y + 20, 36, 4);
@@ -1719,9 +2395,14 @@
         }
       }
 
-      // Projectiles
-      ctx.fillStyle = "#fde047";
-      for (const b of state.bullets) ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
+      // Airborne Brass Casings & Projectiles
+      ctx.fillStyle = "#f59e0b";
+      for (const cs of state.casings) ctx.fillRect(cs.x - 2, cs.y - 1, 4, 2);
+
+      for (const b of state.bullets) {
+        ctx.fillStyle = b.explosive ? "#f97316" : "#fde047";
+        ctx.fillRect(b.x - 3, b.y - 3, b.explosive ? 8 : 6, b.explosive ? 8 : 6);
+      }
       ctx.fillStyle = "#ff595e";
       for (const b of state.enemyBullets) ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
 
@@ -1752,8 +2433,8 @@
         ctx.beginPath();
         ctx.arc(pg.x, pg.y, 14 + pulse * 10, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = "rgba(11,15,20,0.88)";
-        ctx.fillRect(pg.x - 46, pg.y - 34, 92, 16);
+        ctx.fillStyle = "rgba(11,15,20,0.9)";
+        ctx.fillRect(pg.x - 52, pg.y - 34, 104, 16);
         ctx.fillStyle = pg.color;
         ctx.font = "bold 10px Courier New";
         ctx.textAlign = "center";
@@ -1764,12 +2445,12 @@
     }
 
     // =========================================================================
-    // 13. UI & MENU CONTROLLERS
+    // 13. UI, ARMORY, CUSTOMIZER & LOBBY CONTROLLERS
     // =========================================================================
-    function updateHudText() {
+    function updateHudText(activeBoss = null) {
       const p = state.player;
       if (!p) return;
-      const stats = getComputedStats();
+      const stats = getComputedWeaponStats();
       document.getElementById("hp-fill").style.width = Math.max(0, (p.hp / stats.maxHp) * 100) + "%";
       document.getElementById("hp-text").textContent = Math.ceil(p.hp);
       document.getElementById("dr-badge").textContent = `DR ${Math.round(stats.dr * 100)}%`;
@@ -1784,11 +2465,25 @@
       document.getElementById("hud-salvage").textContent = profile.salvage;
       document.getElementById("hud-gadget").textContent = stats.gdg.name;
       document.getElementById("hud-sector").textContent = SECTORS[state.sectorIdx].name;
-      document.getElementById("hud-wave").textContent = state.sectorIdx === 5 ? `ENDLESS WAVE ${state.wave}` : `WAVE ${state.wave} / ${state.maxWaves}`;
+      document.getElementById("hud-wave").textContent = state.bossSpawnedThisLevel
+        ? "SECTOR BOSS ENGAGEMENT"
+        : (state.sectorIdx === 5 ? `ENDLESS WAVE ${state.wave}` : `WAVE ${state.wave} / ${state.maxWaves}`);
       document.getElementById("hud-enemies").textContent = `HOSTILES: ${state.enemies.length}`;
 
-      document.getElementById("cd-dash").style.transform = `scaleY(${Math.max(0, state.dashCooldown / 2.4)})`;
+      document.getElementById("cd-dash").style.transform = `scaleY(${Math.max(0, state.dashCooldown / stats.dashCd)})`;
       document.getElementById("cd-gadget").style.transform = `scaleY(${Math.max(0, state.gadgetCooldown / stats.gdg.cd)})`;
+
+      const bossHud = document.getElementById("boss-hud");
+      if (activeBoss) {
+        bossHud.classList.remove("hidden-layer");
+        document.getElementById("boss-name-label").textContent = `${activeBoss.name} (${activeBoss.title})`;
+        document.getElementById("boss-phase-label").textContent = activeBoss.exposedTimer > 0
+          ? "ARMOR EXPOSED!"
+          : `PHASE ${activeBoss.phase}${activeBoss.enraged ? " // OVERDRIVE" : ""}`;
+        document.getElementById("boss-hp-fill").style.width = Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100) + "%";
+      } else {
+        bossHud.classList.add("hidden-layer");
+      }
 
       const allyRow = document.getElementById("ally-row");
       if (CoopNet.active && CoopNet.partnerConnected && state.ally) {
@@ -1808,10 +2503,13 @@
 
     function updateLobbyUI() {
       document.getElementById("menu-salvage").textContent = profile.salvage;
-      const pWpn = WEAPONS[profile.equippedPrimary].name;
-      const sWpn = WEAPONS[profile.equippedSecondary].name;
-      const gdg = GADGETS[profile.equippedGadget].name;
-      document.getElementById("loadout-summary").textContent = `Primary: ${pWpn} | Sidearm: ${sWpn} | Gadget: ${gdg}`;
+      document.getElementById("menu-trophies").textContent = `${profile.trophies.length}/5`;
+      const pWpn = WEAPON_DEFS[profile.equippedPrimary];
+      const sWpn = WEAPON_DEFS[profile.equippedSecondary];
+      const gdg = GADGET_DEFS[profile.equippedGadget];
+      document.getElementById("loadout-summary").textContent =
+        `Primary: ${pWpn.name} (Lv${profile.weaponLevels[pWpn.id] || 1}) | Sidearm: ${sWpn.name} (Lv${profile.weaponLevels[sWpn.id] || 1}) | Gadget: ${gdg.name}`;
+
       document.getElementById("btn-toggle-bgm").textContent = `BGM: ${profile.bgm ? "ON" : "OFF"}`;
       document.getElementById("btn-modal-bgm").textContent = `BGM: ${profile.bgm ? "ON" : "OFF"}`;
       document.getElementById("btn-toggle-crt").textContent = `CRT: ${profile.crt ? "ON" : "OFF"}`;
@@ -1831,27 +2529,95 @@
       }
     }
 
+    function renderArmoryStatsPanel() {
+      const st = getComputedWeaponStats(WEAPON_DEFS[profile.equippedPrimary]);
+      const rows = [
+        ["DAMAGE", Math.min(100, (st.damage / 95) * 100), Math.round(st.damage)],
+        ["FIRE RATE", Math.min(100, (st.rpm / 900) * 100), `${Math.round(st.rpm)} RPM`],
+        ["RANGE", Math.min(100, (st.range / 680) * 100), `${Math.round(st.range)}m`],
+        ["ACCURACY", Math.min(100, Math.max(10, 100 - st.spread * 320)), `${Math.round(Math.max(10, 100 - st.spread * 320))}%`],
+        ["LOCK SPD", Math.min(100, (st.lockSpeed / 8.5) * 100), `${st.lockSpeed.toFixed(1)}x`],
+        ["STEALTH", Math.min(100, Math.max(10, 100 - (st.aggroRadius / 560) * 100)), `${Math.round(st.aggroRadius)}px`],
+        ["MOBILITY", Math.min(100, (st.moveSpeed / 260) * 100), `${Math.round((st.moveSpeed / 216) * 100)}%`],
+        ["PIERCE", Math.min(100, st.pierce * 33), `Tier ${st.pierce}`]
+      ];
+      document.getElementById("armory-stats-panel").innerHTML = rows.map(([lbl, pct, val]) => `
+        <div class="delta-row">
+          <span style="min-width:62px;color:#9fb3c8;">${lbl}</span>
+          <div class="delta-bar"><div class="delta-fill" style="width:${pct}%"></div></div>
+          <span style="min-width:48px;text-align:right;color:#e6edf3;">${val}</span>
+        </div>
+      `).join("");
+    }
+
     let currentArmoryTab = "weapons";
     function renderArmory() {
       document.getElementById("armory-salvage").textContent = profile.salvage;
-      const grid = document.getElementById("armory-items");
-      grid.innerHTML = "";
+      renderArmoryStatsPanel();
+      const container = document.getElementById("armory-items");
+      container.innerHTML = "";
+
+      if (currentArmoryTab === "customizer") {
+        container.className = "cust-layout";
+        container.innerHTML = `
+          <div class="box-section" style="text-align:center;">
+            <canvas id="previewCanvas" width="140" height="140"></canvas>
+            <div style="font-size:10px;color:#9fb3c8;margin-top:6px;">LIVE 32-BIT OPERATIVE</div>
+            <div style="font-size:10px;color:#38bdf8;margin-top:3px;">Trophies: ${profile.trophies.length}/5</div>
+          </div>
+          <div id="cust-options" class="armory-grid"></div>
+        `;
+        const optGrid = document.getElementById("cust-options");
+        Object.entries(COSMETIC_CATALOG).forEach(([slot, list]) => {
+          list.forEach(item => {
+            const unlocked = !item.trophy || profile.trophies.includes(item.trophy);
+            const equipped = profile.cosmetics[slot] === item.id;
+            const card = document.createElement("div");
+            card.className = "item-card" + (equipped ? " equipped" : "");
+            card.innerHTML = `
+              <div>
+                <strong>${item.name}</strong>
+                <div style="font-size:10px;color:${unlocked ? "#66bb6a" : "#f4b41b"};">
+                  ${unlocked ? "AVAILABLE" : "DEFEAT SECTOR BOSS TO UNLOCK"}
+                </div>
+              </div>
+              <button class="btn-sec" ${unlocked ? "" : "disabled"}>${equipped ? "EQUIPPED" : (unlocked ? "EQUIP" : "LOCKED")}</button>
+            `;
+            card.querySelector("button").onclick = () => {
+              if (!unlocked) return;
+              profile.cosmetics[slot] = item.id;
+              saveProfile();
+              renderArmory();
+            };
+            optGrid.appendChild(card);
+          });
+        });
+        drawCustomizerPreview();
+        return;
+      }
+
+      container.className = "armory-grid";
 
       if (currentArmoryTab === "weapons") {
-        Object.values(WEAPONS).forEach(w => {
+        Object.values(WEAPON_DEFS).forEach(w => {
           const unlocked = profile.unlockedWeapons.includes(w.id);
           const equipped = profile.equippedPrimary === w.id || profile.equippedSecondary === w.id;
+          const lvl = profile.weaponLevels[w.id] || 1;
+          const upgCost = lvl * 130;
           const card = document.createElement("div");
           card.className = "item-card" + (equipped ? " equipped" : "");
           card.innerHTML = `
             <div>
-              <strong>${w.name}</strong> <span style="font-size:10px;color:#9fb3c8;">[${w.slot.toUpperCase()}]</span>
+              <strong>${w.name}</strong> <span style="font-size:10px;color:#f4b41b;">[Lv${lvl}/5]</span>
               <div class="pro-txt">${w.pro}</div>
               <div class="con-txt">${w.con}</div>
             </div>
-            <button class="btn-sec">${equipped ? "EQUIPPED" : (unlocked ? "EQUIP" : `UNLOCK (${w.cost})`)}</button>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-sec" data-act="equip" style="flex:1;">${equipped ? "EQUIPPED" : (unlocked ? "EQUIP" : `BUY (${w.cost})`)}</button>
+              ${unlocked && lvl < 5 ? `<button class="btn-sec" data-act="upg" style="border-color:#f4b41b;color:#f4b41b;">+LV (${upgCost})</button>` : ""}
+            </div>
           `;
-          card.querySelector("button").onclick = () => {
+          card.querySelector('[data-act="equip"]').onclick = () => {
             if (!unlocked) {
               if (profile.salvage < w.cost) return;
               profile.salvage -= w.cost;
@@ -1861,10 +2627,19 @@
             else profile.equippedSecondary = w.id;
             saveProfile(); renderArmory(); updateLobbyUI();
           };
-          grid.appendChild(card);
+          const upgBtn = card.querySelector('[data-act="upg"]');
+          if (upgBtn) {
+            upgBtn.onclick = () => {
+              if (profile.salvage < upgCost || lvl >= 5) return;
+              profile.salvage -= upgCost;
+              profile.weaponLevels[w.id] = lvl + 1;
+              saveProfile(); renderArmory(); updateLobbyUI();
+            };
+          }
+          container.appendChild(card);
         });
       } else if (currentArmoryTab === "attachments") {
-        Object.values(ATTACHMENTS).forEach(a => {
+        Object.values(ATTACHMENT_DEFS).forEach(a => {
           const unlocked = profile.unlockedAttachments.includes(a.id);
           const equipped = profile.equippedOptic === a.id || profile.equippedMuzzle === a.id || profile.equippedGrip === a.id;
           const card = document.createElement("div");
@@ -1888,13 +2663,13 @@
             else profile.equippedGrip = a.id;
             saveProfile(); renderArmory();
           };
-          grid.appendChild(card);
+          container.appendChild(card);
         });
       } else if (currentArmoryTab === "gear") {
         const gears = [
-          { key: "kevlar", name: "KEVLAR & PAULDRONS", pro: "+18 Max HP & +5.5% DR / tier", con: "-1.0% Move Speed / tier" },
-          { key: "boots",  name: "COMBAT BOOTS",        pro: "+6.0% Move Speed / tier",      con: "-Higher acoustic footstep" },
-          { key: "rig",    name: "SCAVENGER CHEST RIG", pro: "+4.0% Reload Speed / tier",    con: "-1.5% Dash Distance / tier" }
+          { key: "kevlar", name: "KEVLAR & PAULDRONS", pro: "+15 Max HP & +4% DR / tier", con: "-1.0% Move Speed / tier" },
+          { key: "boots",  name: "COMBAT BOOTS",        pro: "+5.5% Move & +6% Dash CD / tier", con: "+2.5% Moving Spread / tier" },
+          { key: "rig",    name: "SCAVENGER CHEST RIG", pro: "+12% Scrap & +4% Reload / tier", con: "-1.5% Dash Distance / tier" }
         ];
         gears.forEach(g => {
           const tier = profile.gearTiers[g.key] || 1;
@@ -1915,10 +2690,10 @@
             profile.gearTiers[g.key] = tier + 1;
             saveProfile(); renderArmory();
           };
-          grid.appendChild(card);
+          container.appendChild(card);
         });
       } else if (currentArmoryTab === "gadgets") {
-        Object.values(GADGETS).forEach(g => {
+        Object.values(GADGET_DEFS).forEach(g => {
           const unlocked = profile.unlockedGadgets.includes(g.id);
           const equipped = profile.equippedGadget === g.id;
           const card = document.createElement("div");
@@ -1940,9 +2715,30 @@
             profile.equippedGadget = g.id;
             saveProfile(); renderArmory(); updateLobbyUI();
           };
-          grid.appendChild(card);
+          container.appendChild(card);
         });
       }
+    }
+
+    function drawCustomizerPreview() {
+      const pCan = document.getElementById("previewCanvas");
+      if (!pCan) return;
+      const pCtx = pCan.getContext("2d");
+      pCtx.imageSmoothingEnabled = false;
+      pCtx.fillStyle = "#0b0f14";
+      pCtx.fillRect(0, 0, 140, 140);
+      pCtx.save();
+      pCtx.translate(70, 70);
+      pCtx.scale(2.4, 2.4);
+      drawHumanoidOperative(
+        pCtx,
+        { x: 0, y: 0, angle: -Math.PI / 4, walkPhase: state.time * 6, recoil: 0 },
+        getPlayerPalette(),
+        profile.equippedOptic,
+        profile.equippedMuzzle,
+        profile.equippedGrip
+      );
+      pCtx.restore();
     }
 
     function startMission() {
@@ -1951,16 +2747,20 @@
         CoopNet.broadcast({ type: "start", sectorIdx: state.sectorIdx });
       }
       buildArena();
-      const stats = getComputedStats();
+      const stats = getComputedWeaponStats();
       state.wave = 1;
+      state.bossSpawnedThisLevel = false;
       state.salvageEarned = 0;
       state.activeSlot = "primary";
       state.ammo = {
-        primary: Math.round(WEAPONS[profile.equippedPrimary].mag * (stats.grp.magM || 1.0)),
-        secondary: WEAPONS[profile.equippedSecondary].mag
+        primary: Math.round(WEAPON_DEFS[profile.equippedPrimary].mag * (stats.grp.magM || 1.0)),
+        secondary: WEAPON_DEFS[profile.equippedSecondary].mag
       };
       state.reloadTimer = 0;
       state.fireCooldown = 0;
+      state.sustainedShots = 0;
+      state.lockTarget = null;
+      state.lockProgress = 0;
       state.dashCooldown = 0;
       state.gadgetCooldown = 0;
 
@@ -1975,6 +2775,7 @@
         walkPhase: 0,
         recoil: 0,
         vx: 0, vy: 0,
+        chillTimer: 0,
         downed: false,
         bleedTimer: 0
       };
@@ -2008,12 +2809,13 @@
     function endMission(victory) {
       state.mode = victory ? "victory" : "gameover";
       document.getElementById("hud").classList.add("hidden-layer");
+      document.getElementById("boss-hud").classList.add("hidden-layer");
       document.getElementById("touch-controls").classList.add("hidden-layer");
       document.getElementById("ping-bar").classList.add("hidden-layer");
       const modal = document.getElementById("screen-modal");
       modal.classList.remove("hidden-layer");
       document.getElementById("modal-title").textContent = victory ? "SECTOR SECURED!" : "OPERATIVE KIA";
-      document.getElementById("modal-body").textContent = `Salvage Recovered: +${state.salvageEarned} | Waves Cleared: ${victory ? state.maxWaves : state.wave - 1}`;
+      document.getElementById("modal-body").textContent = `Scrap Recovered: +${state.salvageEarned} | Waves Cleared: ${victory ? state.maxWaves : state.wave - 1}`;
       document.getElementById("btn-modal-resume").textContent = "REDEPLOY";
     }
 
@@ -2096,6 +2898,7 @@
     document.getElementById("btn-modal-quit").onclick = () => {
       state.mode = "title";
       document.getElementById("hud").classList.add("hidden-layer");
+      document.getElementById("boss-hud").classList.add("hidden-layer");
       document.getElementById("touch-controls").classList.add("hidden-layer");
       document.getElementById("ping-bar").classList.add("hidden-layer");
       document.getElementById("screen-modal").classList.add("hidden-layer");
@@ -2119,6 +2922,9 @@
       if (state.mode === "playing") {
         updateSimulation(dt);
         CoopNet.tick(dt);
+      } else if (state.mode === "title" && currentArmoryTab === "customizer" && !document.getElementById("screen-armory").classList.contains("hidden-layer")) {
+        state.time += dt;
+        drawCustomizerPreview();
       }
       renderGame();
       requestAnimationFrame(frame);
